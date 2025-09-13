@@ -72,7 +72,6 @@ void LCD_Write_Command(uint8_t Command) {
   ;
   while ((SPI1->SR & SPI_SR_TXE) == 0);
   SPI1->DR = Command;// Cast sur pointeur, pour ecriture 8 bits. Sinon l'acces 16 bits provoque un tfert 16 bits
-  while ((SPI1->SR & SPI_SR_BSY) != 0);
 }
 /* Send Data (char) to LCD via SPI bus */
 void LCD_Write_Data(uint8_t Data) {
@@ -81,7 +80,6 @@ void LCD_Write_Data(uint8_t Data) {
   ;
   while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
   SPI1->DR = Data;
-  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
 }
 void LCD_Write_Data16(uint16_t data) {
   while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
@@ -90,8 +88,7 @@ void LCD_Write_Data16(uint16_t data) {
   while ((SPI1->SR & SPI_SR_TXE) == 0);// Wait for TX buffer empty
   SPI1->DR = (data >> 8) & 0xFF;// Send MSB
   while ((SPI1->SR & SPI_SR_TXE) == 0);// Wait for TX buffer empty
-  SPI1->DR = data & 0xFF; // Send LSB
-  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
+  SPI1->DR = data & 0xFF;// Send LSB
 }
 
 /* Set the frame to draw into and sends a write into frame command */
@@ -164,8 +161,11 @@ void LCD_Init(void) {
   LCD_Write_Data(0x55);
   HAL_Delay(150);
 
-// Disable color inversion (INVOFF)
+// Enable color inversion (INVON)
   LCD_Write_Command(0x21);
+
+// Disable partial mode
+  LCD_Write_Command(0x13);
 
 // Exit sleep
   LCD_Write_Command(0x11);
@@ -175,30 +175,27 @@ void LCD_Init(void) {
   LCD_Write_Command(0x29);
   HAL_Delay(400);
 
-  // Fill white
-  //LCD_Fill_Screen(0xFFFF);
+// Fill white
+  LCD_Fill_Screen(WHITE);
+// End the end with black
+//  LCD_Draw_Rectangle(0, LCD_SCREEN_WIDTH, LCD_SCREEN_WIDTH,
+//      LCD_SCREEN_HEIGHT - LCD_SCREEN_WIDTH, BLACK);
 
+// Draw colors columns
+  LCD_Set_Address(20, 20, LCD_SCREEN_WIDTH - 60, LCD_SCREEN_WIDTH - 60);
+  uint32_t size = (LCD_SCREEN_WIDTH - 40) * 20;
+  LCD_Draw_Colour_Burst(BLACK, size);
+  LCD_Draw_Colour_Burst(WHITE, size);
+  LCD_Draw_Colour_Burst(BLUE, size);
+  LCD_Draw_Colour_Burst(GREEN, size);
+  LCD_Draw_Colour_Burst(RED, size);
 
-  //LCD_Set_Address(0, 0, 100, 100);
-  //LCD_Draw_Colour_Burst(0xFFFF, 6000);
-
-  // End the filling with black
-  //LCD_Draw_Rectangle(0, 320, 320, 480 - 320 - 1, 0xFFFF);
-
-
-  // Draw colors columns
-  LCD_Set_Address(10, 100, 300, 300);
-
-
-  LCD_Draw_Colour_Burst(0xFFFF, 6000); // White
-  LCD_Draw_Colour_Burst(0x0000, 6000); // Black
-
-  LCD_Draw_Colour_Burst(0b0000000000011111, 6000);// Blue
-  LCD_Draw_Colour_Burst(BLUE, 6000);
-  LCD_Draw_Colour_Burst(0b0000011111100000, 6000);// Green
-  LCD_Draw_Colour_Burst(GREEN, 6000);
-  LCD_Draw_Colour_Burst(0b1111100000000000, 6000);// Red
-  LCD_Draw_Colour_Burst(RED, 6000);
+// Draw rectangles in the angles
+  LCD_Draw_Rectangle(1, 1, 20, 20, RED);
+  LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, 1, 20, 20, GREEN);
+  LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, LCD_SCREEN_HEIGHT - 21, 20, 20,
+      MAGENTA);
+  LCD_Draw_Rectangle(1, LCD_SCREEN_HEIGHT - 21, 20, 20, BLUE);
 
 // STARTING ROTATION
 //LCD_Set_Rotation(SCREEN_HORIZONTAL_1);
@@ -213,10 +210,8 @@ void LCD_Draw_Colour_Burst(uint16_t color, uint32_t size) {
   for (uint32_t j = 0; j < size; j++) {
     while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
     SPI1->DR = (color >> 8) & 0xFF;
-    while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
     while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
     SPI1->DR = color & 0xFF;
-    while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
   }
 }
 
