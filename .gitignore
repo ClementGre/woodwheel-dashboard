@@ -1,1 +1,5 @@
 ./cmake-build-debug
+.idea/
+Debug/
+ow-dash-cube Debug.cfg
+ow-dash-cube Debug.launch
