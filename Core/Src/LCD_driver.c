@@ -24,11 +24,9 @@
 //
 
 #include "LCD_driver.h"
-#include "5x5_font.h"
-#include "stm32f1xx.h"
 
 void LCD_Write_Command(uint8_t Command) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0); // Wait that everything is sent before changing the RS pin
+  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait that everything is sent before changing the RS pin
   CMD
   ;
   while ((SPI1->SR & SPI_SR_TXE) == 0);
@@ -36,14 +34,14 @@ void LCD_Write_Command(uint8_t Command) {
 }
 /* Send Data (char) to LCD via SPI bus */
 void LCD_Write_Data(uint8_t Data) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0); // Wait that everything is sent before changing the RS pin
+  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait that everything is sent before changing the RS pin
   DATA
   ;
   while ((SPI1->SR & SPI_SR_TXE) == 0);
   SPI1->DR = Data;
 }
 void LCD_Write_Data16(uint16_t data) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0); // Wait that everything is sent before changing the RS pin
+  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait that everything is sent before changing the RS pin
   DATA
   ;
   while ((SPI1->SR & SPI_SR_TXE) == 0);
@@ -126,15 +124,12 @@ void LCD_Init(void) {
   BLACK);
   LCD_Draw_Rectangle(1, LCD_HEIGHT - 21, 20, 20, BLUE);
 
-  // Test drawing text
-  char text[] = "test bro";
-  LCD_Draw_Text(&text, 30, 100, WHITE, 20, RED);
 }
 
 //INTERNAL FUNCTIONS OF THE LIBRARY
 
 void LCD_Draw_Colour_Burst(uint16_t color, uint32_t size) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0); // Wait that everything is sent before changing the RS pin
+  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait that everything is sent before changing the RS pin
   DATA
   ;
   for (uint32_t j = 0; j < size; j++) {
@@ -148,7 +143,6 @@ void LCD_Draw_Colour_Burst(uint16_t color, uint32_t size) {
 void LCD_Fill_Screen(uint16_t color) {
   LCD_Draw_Rectangle(0, 0, LCD_WIDTH, LCD_HEIGHT, color);
 }
-
 
 void LCD_Draw_Pixel(uint16_t x, uint16_t y, uint16_t color) {
   if ((x >= LCD_WIDTH) || (y >= LCD_HEIGHT)) return;
@@ -233,7 +227,6 @@ void LCD_Draw_Hollow_Circle(
     }
   }
 }
-
 
 void LCD_Draw_Filled_Circle(
     uint16_t X,
@@ -354,63 +347,6 @@ void LCD_Draw_Filled_Rectangle_Coord(
   }
 
   LCD_Draw_Rectangle(X0_true, Y0_true, X_length, Y_length, Colour);
-}
-
-/*Draws a character (fonts imported from fonts.h) at X,Y location with specified font colour, size and Background colour*/
-/*See fonts.h implementation of font on what is required for changing to a different font when switching fonts libraries*/
-void LCD_Draw_Char(
-    char Character,
-    uint16_t X,
-    uint16_t Y,
-    uint16_t Colour,
-    uint16_t Size,
-    uint16_t Background_Colour) {
-  uint8_t function_char;
-  uint8_t i, j;
-
-  function_char = Character;
-
-  if (function_char < ' ') {
-    Character = 0;
-  } else {
-    function_char -= 32;
-  }
-
-  char temp[CHAR_WIDTH];
-  for (uint8_t k = 0; k < CHAR_WIDTH; k++) {
-    temp[k] = font[function_char][k];
-  }
-
-// Draw pixels
-  LCD_Draw_Rectangle(X, Y, CHAR_WIDTH * Size, CHAR_HEIGHT * Size,
-      Background_Colour);
-  for (j = 0; j < CHAR_WIDTH; j++) {
-    for (i = 0; i < CHAR_HEIGHT; i++) {
-      if (temp[j] & (1 << i)) {
-        if (Size == 1) {
-          LCD_Draw_Pixel(X + j, Y + i, Colour);
-        } else {
-          LCD_Draw_Rectangle(X + (j * Size), Y + (i * Size), Size, Size,
-              Colour);
-        }
-      }
-    }
-  }
-}
-
-/*Draws an array of characters (fonts imported from fonts.h) at X,Y location with specified font colour, size and Background colour*/
-/*See fonts.h implementation of font on what is required for changing to a different font when switching fonts libraries*/
-void LCD_Draw_Text(
-    const char *Text,
-    uint16_t X,
-    uint16_t Y,
-    uint16_t Colour,
-    uint16_t Size,
-    uint16_t Background_Colour) {
-  while (*Text) {
-    LCD_Draw_Char(*Text++, X, Y, Colour, Size, Background_Colour);
-    X += CHAR_WIDTH * Size;
-  }
 }
 
 /*Dessine une image dans une zone de l'ecran, aux coordonnées X et Y*/

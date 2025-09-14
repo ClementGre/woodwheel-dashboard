@@ -25,6 +25,7 @@
 
 #include "stm32f1xx.h"
 #include "main.h"
+#include "font.h"
 
 #define SPI1_BASEDR_ADR SPI1_BASE //adresse du reg SPI3 DR pour acces 8 bits (defs std permet accès 16bits seulement)
 
@@ -76,6 +77,7 @@ void LCD_SPI_Send(unsigned char SPI_Data);
 void LCD_Write_Command(uint8_t Command);
 void LCD_Write_Data(uint8_t Data);
 void LCD_Set_Address(uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2);
+
 
 //Reset n'est pas cable sur aff ADA1983:
 //void LCD_Reset(void);
@@ -147,22 +149,6 @@ void LCD_Draw_Filled_Rectangle_Coord(
     uint16_t X1,
     uint16_t Y1,
     uint16_t Colour);
-void LCD_Draw_Char(
-    char Character,
-    uint16_t X,
-    uint16_t Y,
-    uint16_t Colour,
-    uint16_t Size,
-    uint16_t Background_Colour);
-
-void LCD_Draw_Text(
-    const char *Text,
-    uint16_t X,
-    uint16_t Y,
-    uint16_t Colour,
-    uint16_t Size,
-    uint16_t Background_Colour);
-/*Draws a character (fonts imported from fonts.h) at X,Y location with specified font colour, size and Background colour*/
 
 void LCD_Draw_Filled_Rectangle_Size_Text(
     uint16_t X0,

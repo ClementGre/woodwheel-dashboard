@@ -1,8 +1,7 @@
 #ifndef __DASHBOARD_H
 #define __DASHBOARD_H
 
-
-#endif
+#include "LCD_driver.h"
 
 void run_dashboard_loop();
 void init();
@@ -19,3 +18,6 @@ void draw_speed();
 void draw_power();
 void draw_adc();
 void draw_temps();
+
+
+#endif
