@@ -1,4 +1,4 @@
-/* USER CODE BEGIN Header */
+/* USER CODE BEGIN */
 /**
   ******************************************************************************
   * @file         stm32f1xx_hal_msp.c
@@ -16,56 +16,56 @@
   *
   ******************************************************************************
   */
-/* USER CODE END Header */
+/* USER CODE END */
 
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-/* USER CODE BEGIN Includes */
+/* USER CODE BEGIN */
 
-/* USER CODE END Includes */
+/* USER CODE END */
 
 /* Private typedef -----------------------------------------------------------*/
-/* USER CODE BEGIN TD */
+/* USER CODE BEGIN */
 
-/* USER CODE END TD */
+/* USER CODE END */
 
 /* Private define ------------------------------------------------------------*/
-/* USER CODE BEGIN Define */
+/* USER CODE BEGIN */
 
-/* USER CODE END Define */
+/* USER CODE END */
 
 /* Private macro -------------------------------------------------------------*/
-/* USER CODE BEGIN Macro */
+/* USER CODE BEGIN */
 
-/* USER CODE END Macro */
+/* USER CODE END */
 
 /* Private variables ---------------------------------------------------------*/
-/* USER CODE BEGIN PV */
+/* USER CODE BEGIN */
 
-/* USER CODE END PV */
+/* USER CODE END */
 
 /* Private function prototypes -----------------------------------------------*/
-/* USER CODE BEGIN PFP */
+/* USER CODE BEGIN */
 
-/* USER CODE END PFP */
+/* USER CODE END */
 
 /* External functions --------------------------------------------------------*/
-/* USER CODE BEGIN ExternalFunctions */
+/* USER CODE BEGIN */
 
-/* USER CODE END ExternalFunctions */
+/* USER CODE END */
 
-/* USER CODE BEGIN 0 */
+/* USER CODE BEGIN */
 
-/* USER CODE END 0 */
+/* USER CODE END */
 /**
   * Initializes the Global MSP.
   */
 void HAL_MspInit(void)
 {
 
-  /* USER CODE BEGIN MspInit 0 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END MspInit 0 */
+/* USER CODE END */
 
   __HAL_RCC_AFIO_CLK_ENABLE();
   __HAL_RCC_PWR_CLK_ENABLE();
@@ -76,9 +76,9 @@ void HAL_MspInit(void)
   */
   __HAL_AFIO_REMAP_SWJ_NOJTAG();
 
-  /* USER CODE BEGIN MspInit 1 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END MspInit 1 */
+/* USER CODE END */
 }
 
 /**
@@ -92,9 +92,9 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef* hspi)
   GPIO_InitTypeDef GPIO_InitStruct = {0};
   if(hspi->Instance==SPI1)
   {
-    /* USER CODE BEGIN SPI1_MspInit 0 */
+/* USER CODE BEGIN */
 
-    /* USER CODE END SPI1_MspInit 0 */
+/* USER CODE END */
     /* Peripheral clock enable */
     __HAL_RCC_SPI1_CLK_ENABLE();
 
@@ -115,9 +115,9 @@ void HAL_SPI_MspInit(SPI_HandleTypeDef* hspi)
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-    /* USER CODE BEGIN SPI1_MspInit 1 */
+/* USER CODE BEGIN */
 
-    /* USER CODE END SPI1_MspInit 1 */
+/* USER CODE END */
 
   }
 
@@ -133,9 +133,9 @@ void HAL_SPI_MspDeInit(SPI_HandleTypeDef* hspi)
 {
   if(hspi->Instance==SPI1)
   {
-    /* USER CODE BEGIN SPI1_MspDeInit 0 */
+/* USER CODE BEGIN */
 
-    /* USER CODE END SPI1_MspDeInit 0 */
+/* USER CODE END */
     /* Peripheral clock disable */
     __HAL_RCC_SPI1_CLK_DISABLE();
 
@@ -147,9 +147,9 @@ void HAL_SPI_MspDeInit(SPI_HandleTypeDef* hspi)
     */
     HAL_GPIO_DeInit(GPIOA, GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7);
 
-    /* USER CODE BEGIN SPI1_MspDeInit 1 */
+/* USER CODE BEGIN */
 
-    /* USER CODE END SPI1_MspDeInit 1 */
+/* USER CODE END */
   }
 
 }
@@ -165,9 +165,9 @@ void HAL_UART_MspInit(UART_HandleTypeDef* huart)
   GPIO_InitTypeDef GPIO_InitStruct = {0};
   if(huart->Instance==USART1)
   {
-    /* USER CODE BEGIN USART1_MspInit 0 */
+/* USER CODE BEGIN */
 
-    /* USER CODE END USART1_MspInit 0 */
+/* USER CODE END */
     /* Peripheral clock enable */
     __HAL_RCC_USART1_CLK_ENABLE();
 
@@ -188,9 +188,9 @@ void HAL_UART_MspInit(UART_HandleTypeDef* huart)
 
     __HAL_AFIO_REMAP_USART1_ENABLE();
 
-    /* USER CODE BEGIN USART1_MspInit 1 */
+/* USER CODE BEGIN */
 
-    /* USER CODE END USART1_MspInit 1 */
+/* USER CODE END */
 
   }
 
@@ -206,9 +206,9 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* huart)
 {
   if(huart->Instance==USART1)
   {
-    /* USER CODE BEGIN USART1_MspDeInit 0 */
+/* USER CODE BEGIN */
 
-    /* USER CODE END USART1_MspDeInit 0 */
+/* USER CODE END */
     /* Peripheral clock disable */
     __HAL_RCC_USART1_CLK_DISABLE();
 
@@ -218,13 +218,13 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* huart)
     */
     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_6|GPIO_PIN_7);
 
-    /* USER CODE BEGIN USART1_MspDeInit 1 */
+/* USER CODE BEGIN */
 
-    /* USER CODE END USART1_MspDeInit 1 */
+/* USER CODE END */
   }
 
 }
 
-/* USER CODE BEGIN 1 */
+/* USER CODE BEGIN */
 
-/* USER CODE END 1 */
+/* USER CODE END */

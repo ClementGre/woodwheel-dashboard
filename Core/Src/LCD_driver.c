@@ -94,12 +94,12 @@ void LCD_Write_Data16(uint16_t data) {
 /* Set the frame to draw into and sends a write into frame command */
 void LCD_Set_Address(uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2) {
   LCD_Write_Command(0x2A);
-  LCD_Write_Data16(X1);
-  LCD_Write_Data16(X2);
+  LCD_Write_Data16(X1 + 10);
+  LCD_Write_Data16(X2 + 10);
 
   LCD_Write_Command(0x2B);
-  LCD_Write_Data16(Y1);
-  LCD_Write_Data16(Y2);
+  LCD_Write_Data16(Y1 + 19);
+  LCD_Write_Data16(Y2 + 19);
 
   LCD_Write_Command(0x2C);
 }
@@ -164,8 +164,10 @@ void LCD_Init(void) {
 // Enable color inversion (INVON)
   LCD_Write_Command(0x21);
 
-// Disable partial mode
-  LCD_Write_Command(0x13);
+// Configure orientation stuff
+  LCD_Write_Command(0x36);
+  LCD_Write_Data(0b10110100);
+
 
 // Exit sleep
   LCD_Write_Command(0x11);
@@ -177,24 +179,22 @@ void LCD_Init(void) {
 
 // Fill white
   LCD_Fill_Screen(WHITE);
-// End the end with black
-//  LCD_Draw_Rectangle(0, LCD_SCREEN_WIDTH, LCD_SCREEN_WIDTH,
-//      LCD_SCREEN_HEIGHT - LCD_SCREEN_WIDTH, BLACK);
 
 // Draw colors columns
-  LCD_Set_Address(20, 20, LCD_SCREEN_WIDTH - 60, LCD_SCREEN_WIDTH - 60);
-  uint32_t size = (LCD_SCREEN_WIDTH - 40) * 20;
+  LCD_Set_Address(30, 30, LCD_SCREEN_WIDTH - 30, LCD_SCREEN_HEIGHT - 30);
+  uint32_t size = (LCD_SCREEN_WIDTH - 59) * 20;
   LCD_Draw_Colour_Burst(BLACK, size);
   LCD_Draw_Colour_Burst(WHITE, size);
   LCD_Draw_Colour_Burst(BLUE, size);
   LCD_Draw_Colour_Burst(GREEN, size);
   LCD_Draw_Colour_Burst(RED, size);
+  LCD_Draw_Colour_Burst(BLACK, 4 * size);
 
 // Draw rectangles in the angles
   LCD_Draw_Rectangle(1, 1, 20, 20, RED);
   LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, 1, 20, 20, GREEN);
   LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, LCD_SCREEN_HEIGHT - 21, 20, 20,
-      MAGENTA);
+  MAGENTA);
   LCD_Draw_Rectangle(1, LCD_SCREEN_HEIGHT - 21, 20, 20, BLUE);
 
 // STARTING ROTATION
