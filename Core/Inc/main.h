@@ -1,4 +1,4 @@
-/* USER CODE BEGIN Header */
+/* USER CODE BEGIN */
 /**
   ******************************************************************************
   * @file           : main.h
@@ -16,7 +16,7 @@
   *
   ******************************************************************************
   */
-/* USER CODE END Header */
+/* USER CODE END */
 
 /* Define to prevent recursive inclusion -------------------------------------*/
 #ifndef __MAIN_H
@@ -30,31 +30,31 @@ extern "C" {
 #include "stm32f1xx_hal.h"
 
 /* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */
+/* USER CODE BEGIN */
 
-/* USER CODE END Includes */
+/* USER CODE END */
 
 /* Exported types ------------------------------------------------------------*/
-/* USER CODE BEGIN ET */
+/* USER CODE BEGIN */
 
-/* USER CODE END ET */
+/* USER CODE END */
 
 /* Exported constants --------------------------------------------------------*/
-/* USER CODE BEGIN EC */
+/* USER CODE BEGIN */
 
-/* USER CODE END EC */
+/* USER CODE END */
 
 /* Exported macro ------------------------------------------------------------*/
-/* USER CODE BEGIN EM */
+/* USER CODE BEGIN */
 
-/* USER CODE END EM */
+/* USER CODE END */
 
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
-/* USER CODE BEGIN EFP */
+/* USER CODE BEGIN */
 
-/* USER CODE END EFP */
+/* USER CODE END */
 
 /* Private defines -----------------------------------------------------------*/
 #define DB10_Pin GPIO_PIN_13
@@ -75,6 +75,10 @@ void Error_Handler(void);
 #define DTE_GPIO_Port GPIOA
 #define DCX_Pin GPIO_PIN_3
 #define DCX_GPIO_Port GPIOA
+#define MCU_CS_Pin GPIO_PIN_4
+#define MCU_CS_GPIO_Port GPIOA
+#define MCU_WR_Pin GPIO_PIN_5
+#define MCU_WR_GPIO_Port GPIOA
 #define DB1_Pin GPIO_PIN_0
 #define DB1_GPIO_Port GPIOB
 #define DB3_Pin GPIO_PIN_1
@@ -97,8 +101,8 @@ void Error_Handler(void);
 #define IM2_GPIO_Port GPIOA
 #define IM1_Pin GPIO_PIN_9
 #define IM1_GPIO_Port GPIOA
-#define PB14_Pin GPIO_PIN_10
-#define PB14_GPIO_Port GPIOA
+#define DB14_Pin GPIO_PIN_10
+#define DB14_GPIO_Port GPIOA
 #define A11_Pin GPIO_PIN_11
 #define A11_GPIO_Port GPIOA
 #define A12_Pin GPIO_PIN_12
@@ -108,9 +112,9 @@ void Error_Handler(void);
 #define DB12_Pin GPIO_PIN_9
 #define DB12_GPIO_Port GPIOB
 
-/* USER CODE BEGIN Private defines */
+/* USER CODE BEGIN */
 
-/* USER CODE END Private defines */
+/* USER CODE END */
 
 #ifdef __cplusplus
 }

@@ -26,6 +26,16 @@
 #include "stm32f1xx.h"
 #include "main.h"
 
+// Control pins (replace with your actual definitions if needed)
+#define MCU_CS_LOW()     MCU_CS_GPIO_Port->BRR  = MCU_CS_Pin
+#define MCU_CS_HIGH()    MCU_CS_GPIO_Port->BSRR = MCU_CS_Pin
+#define MCU_WR_LOW()     MCU_WR_GPIO_Port->BRR  = MCU_WR_Pin
+#define MCU_WR_HIGH()    MCU_WR_GPIO_Port->BSRR = MCU_WR_Pin
+#define MCU_RS_LOW()     DCX_GPIO_Port->BRR  = DCX_Pin   // Command mode
+#define MCU_RS_HIGH()    DCX_GPIO_Port->BSRR = DCX_Pin   // Data mode
+#define MCU_RD_LOW()     DRDX_GPIO_Port->BRR  = DRDX_Pin
+#define MCU_RD_HIGH()    DRDX_GPIO_Port->BSRR = DRDX_Pin
+
 #define SPI1_BASEDR_ADR SPI1_BASE //adresse du reg SPI3 DR pour acces 8 bits (defs std permet accès 16bits seulement)
 
 #define LCD_SCREEN_HEIGHT 282 // ST7365 is 320 (centered, offset = 19)

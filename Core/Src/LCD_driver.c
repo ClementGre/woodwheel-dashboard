@@ -32,39 +32,129 @@
 volatile uint16_t LCD_HEIGHT = LCD_SCREEN_HEIGHT;
 volatile uint16_t LCD_WIDTH = LCD_SCREEN_WIDTH;
 
-/* SPI3 & GPIOs init function */
-//void LCD_SPI_Init(void) {
-////__HAL_RCC_SPI3_CLK_ENABLE();
-//  RCC->APB1ENR1 |= RCC_APB1ENR1_SPI3EN;// SPI3 clock enable
-//  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;// GPIOC clock enable
+
+// Set all 16 data pins (DB0-DB15) based on a 16-bit value
+void SetDataPins(uint16_t value) {
+    GPIOA->BSRR = (value & (1 << 0) ? DB0_Pin : (DB0_Pin << 16)) |    // DB0 (GPIOA)
+                  (value & (1 << 14) ? DB14_Pin : (DB14_Pin << 16));  // DB14 (GPIOA)
+    GPIOB->BSRR = (value & (1 << 1) ? DB1_Pin : (DB1_Pin << 16)) |    // DB1 (GPIOB)
+                  (value & (1 << 3) ? DB3_Pin : (DB3_Pin << 16)) |    // DB3 (GPIOB)
+                  (value & (1 << 5) ? DB5_Pin : (DB5_Pin << 16)) |    // DB5 (GPIOB)
+                  (value & (1 << 7) ? DB7_Pin : (DB7_Pin << 16)) |    // DB7 (GPIOB)
+                  (value & (1 << 9) ? DB9_Pin : (DB9_Pin << 16)) |    // DB9 (GPIOB)
+                  (value & (1 << 11) ? DB11_Pin : (DB11_Pin << 16)) | // DB11 (GPIOB)
+                  (value & (1 << 12) ? DB12_Pin : (DB12_Pin << 16)) | // DB12 (GPIOB)
+                  (value & (1 << 13) ? DB13_Pin : (DB13_Pin << 16)) | // DB13 (GPIOB)
+                  (value & (1 << 15) ? DB15_Pin : (DB15_Pin << 16));  // DB15 (GPIOB)
+
+    GPIOD->BSRR = (value & (1 << 2) ? DB2_Pin : (DB2_Pin << 16)) |    // DB2 (GPIOD)
+                  (value & (1 << 4) ? DB4_Pin : (DB4_Pin << 16));     // DB4 (GPIOD)
+
+    GPIOC->BSRR = (value & (1 << 6) ? DB6_Pin : (DB6_Pin << 16)) |    // DB6 (GPIOC)
+                  (value & (1 << 8) ? DB8_Pin : (DB8_Pin << 16)) |    // DB8 (GPIOC)
+                  (value & (1 << 10) ? DB10_Pin : (DB10_Pin << 16));  // DB10 (GPIOC)
+}
+//void SetDataPins(uint16_t value) {
+//    // Reset all data pins to 0 first (using BRR)
+//    GPIOA->BRR = DB0_Pin | DB14_Pin;  // Reset DB0, DB14 (GPIOA)
+//    GPIOB->BRR = DB1_Pin | DB3_Pin | DB5_Pin | DB7_Pin | DB9_Pin |
+//                 DB11_Pin | DB12_Pin | DB13_Pin | DB15_Pin;  // Reset DB1, DB3, DB5, DB7, DB9, DB11, DB12, DB13, DB15 (GPIOB)
+//    GPIOD->BRR = DB2_Pin | DB4_Pin;  // Reset DB2, DB4 (GPIOD)
+//    GPIOC->BRR = DB6_Pin | DB8_Pin | DB10_Pin;  // Reset DB6, DB8, DB10 (GPIOC)
 //
-//  /** CS & DC GPIO signals configuration
-//   PC8     ------> LCD_CS_PIN
-//   PC11    ------> LCD_DC_PIN
-//   */
-//  GPIOC->BSRR = LCD_CS_PIN | (LCD_DC_PIN << 16);//CS à 1 et DC à 0
-//  GPIOC->MODER |= (1 << 16) | (1 << 22);//GPIO out
-//  GPIOC->MODER &= ~((1 << 17) | (1 << 23));//mise à 0
-//  GPIOC->OTYPER &= (GPIO_OTYPER_OT8 | GPIO_OTYPER_OT11);//PC8 & 11 en PP
-//  GPIOC->OSPEEDR |= (3 << 16) | (3 << 22);//High speed
-//
-//  /**SPI3 GPIO Configuration
-//   PC10     ------> SPI3_SCK
-//   PC12     ------> SPI3_MOSI */
-//  GPIOC->AFR[1] |= (6 << 8) | (6 << 16);//PC10 en AF6 : SPI3_SCK, PC12 en AF6 : SPI3_MOSI
-//  GPIOC->AFR[1] &= 0xFFF6F6FF;//Mise à 0
-//  GPIOC->MODER |= (2 << 20) | (2 << 24);//MODE AF
-//  GPIOC->MODER &= 0xFEEFFFFF;//Mise à 0
-//  GPIOC->OTYPER &= (GPIO_OTYPER_OT10 | GPIO_OTYPER_OT12);//PC10 & 12 en PP
-//  GPIOC->OSPEEDR |= (3 << 24) | (3 << 20);//High speed
-//
-//  /*Configure module SPI3*/
-//  SPI3->CR1 = SPI_CR1_SSM | SPI_CR1_SSI;//CS soft, SSI à 1 sinon decl. mode fault
-//  SPI3->CR1 |= SPI_CR1_MSTR;// 0 sauf SPE et mode Master, BR = 0 => /2=> Fsck=40M
-//  SPI3->CR2 = 0x0700 | SPI_CR2_FRXTH;// | SPI_CR2_NSSP;			//mode 8 bits, ITs disabled, no DMA, FRXTH doit être à 1 en 8 bits
-//  SPI3->CR1 |= SPI_CR1_SPE;
-//
+//    // Set pins to 1 if their corresponding bit in 'value' is 1 (using BSRR)
+//    if (value & (1 << 0))  GPIOA->BSRR = DB0_Pin;      // DB0 (GPIOA)
+//    if (value & (1 << 1))  GPIOB->BSRR = DB1_Pin;      // DB1 (GPIOB)
+//    if (value & (1 << 2))  GPIOD->BSRR = DB2_Pin;      // DB2 (GPIOD)
+//    if (value & (1 << 3))  GPIOB->BSRR = DB3_Pin;      // DB3 (GPIOB)
+//    if (value & (1 << 4))  GPIOD->BSRR = DB4_Pin;      // DB4 (GPIOD)
+//    if (value & (1 << 5))  GPIOB->BSRR = DB5_Pin;      // DB5 (GPIOB)
+//    if (value & (1 << 6))  GPIOC->BSRR = DB6_Pin;      // DB6 (GPIOC)
+//    if (value & (1 << 7))  GPIOB->BSRR = DB7_Pin;      // DB7 (GPIOB)
+//    if (value & (1 << 8))  GPIOC->BSRR = DB8_Pin;      // DB8 (GPIOC)
+//    if (value & (1 << 9))  GPIOB->BSRR = DB9_Pin;      // DB9 (GPIOB)
+//    if (value & (1 << 10)) GPIOC->BSRR = DB10_Pin;     // DB10 (GPIOC)
+//    if (value & (1 << 11)) GPIOB->BSRR = DB11_Pin;     // DB11 (GPIOB)
+//    if (value & (1 << 12)) GPIOB->BSRR = DB12_Pin;     // DB12 (GPIOB)
+//    if (value & (1 << 13)) GPIOB->BSRR = DB13_Pin;     // DB13 (GPIOB)
+//    if (value & (1 << 14)) GPIOA->BSRR = DB14_Pin;     // DB14 (GPIOA)
+//    if (value & (1 << 15)) GPIOB->BSRR = DB15_Pin;     // DB15 (GPIOB)
 //}
+//typedef struct {
+//    GPIO_TypeDef* port;
+//    uint16_t pin;
+//} DataPin;
+//
+//// Map each data bit (DB0-DB15) to its GPIO port and pin
+//const DataPin dataPins[16] = {
+//    {DB0_GPIO_Port,  DB0_Pin},   // DB0
+//    {DB1_GPIO_Port,  DB1_Pin},   // DB1
+//    {DB2_GPIO_Port,  DB2_Pin},   // DB2
+//    {DB3_GPIO_Port,  DB3_Pin},   // DB3
+//    {DB4_GPIO_Port,  DB4_Pin},   // DB4
+//    {DB5_GPIO_Port,  DB5_Pin},   // DB5
+//    {DB6_GPIO_Port,  DB6_Pin},   // DB6
+//    {DB7_GPIO_Port,  DB7_Pin},   // DB7
+//    {DB8_GPIO_Port,  DB8_Pin},   // DB8
+//    {DB9_GPIO_Port,  DB9_Pin},   // DB9
+//    {DB10_GPIO_Port, DB10_Pin},  // DB10
+//    {DB11_GPIO_Port, DB11_Pin},  // DB11
+//    {DB12_GPIO_Port, DB12_Pin},  // DB12
+//    {DB13_GPIO_Port, DB13_Pin},  // DB13
+//    {DB14_GPIO_Port, DB14_Pin},  // DB14
+//    {DB15_GPIO_Port, DB15_Pin}   // DB15
+//};
+//
+//void SetDataPins(uint16_t value) {
+//    for (int i = 0; i < 16; i++) {
+//        // Check if the i-th bit in 'value' is set
+//        GPIO_PinState state = (value & (1 << i)) ? GPIO_PIN_SET : GPIO_PIN_RESET;
+//
+//        // Write the state to the corresponding GPIO pin
+//        HAL_GPIO_WritePin(dataPins[i].port, dataPins[i].pin, state);
+//    }
+//}
+
+void ScreenWriteCmd(uint16_t command) {
+    __NOP(); __NOP(); // ~32 ns
+
+    MCU_RS_LOW();
+    //__NOP(); // ~16 ns
+    MCU_CS_LOW();
+    __NOP(); // ~16 ns
+    MCU_WR_LOW();
+    __NOP(); // ~16 ns
+
+    SetDataPins(command);
+    __NOP();
+
+    MCU_WR_HIGH();
+    __NOP();
+
+    MCU_CS_HIGH();
+    __NOP();
+}
+void ScreenWriteData(uint16_t data) {
+    __NOP(); __NOP(); // ~32 ns
+
+    MCU_RS_HIGH();
+    //__NOP(); // ~16 ns
+    MCU_CS_LOW();
+    __NOP(); // ~16 ns
+    MCU_WR_LOW();
+    __NOP(); // ~16 ns
+
+    SetDataPins(data);
+    __NOP();
+
+    MCU_WR_HIGH();
+    __NOP();
+
+    MCU_CS_HIGH();
+    __NOP();
+}
+
+
 /* Send command (char) to LCD via SPI bus */
 void LCD_Write_Command(uint8_t Command) {
   while ((SPI1->SR & SPI_SR_BSY) != 0);
@@ -93,47 +183,16 @@ void LCD_Write_Data16(uint16_t data) {
 
 /* Set the frame to draw into and sends a write into frame command */
 void LCD_Set_Address(uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2) {
-  LCD_Write_Command(0x2A);
-  LCD_Write_Data16(X1 + 10);
-  LCD_Write_Data16(X2 + 10);
+  ScreenWriteCmd(0x2A);
+  ScreenWriteData(X1 + 10);
+  ScreenWriteData(X2 + 10);
 
-  LCD_Write_Command(0x2B);
-  LCD_Write_Data16(Y1 + 19);
-  LCD_Write_Data16(Y2 + 19);
+  ScreenWriteCmd(0x2B);
+  ScreenWriteData(Y1 + 19);
+  ScreenWriteData(Y2 + 19);
 
-  LCD_Write_Command(0x2C);
+  ScreenWriteCmd(0x2C);
 }
-
-//void LCD_Set_Rotation(uint8_t Rotation) {
-//
-//  uint8_t screen_rotation = Rotation;
-//
-//  LCD_Write_Command(0x36);
-//
-//  switch (screen_rotation)
-//  case SCREEN_VERTICAL_1:
-//    LCD_Write_Data(0x40 | 0x08);
-//  LCD_WIDTH = 240;
-//  LCD_HEIGHT = 320;
-//  break;
-//  case SCREEN_HORIZONTAL_1:
-//  LCD_Write_Data(0x20 | 0x08);
-//  LCD_WIDTH = 320;
-//  LCD_HEIGHT = 240;
-//  break;
-//  case SCREEN_VERTICAL_2:
-//  LCD_Write_Data(0x80 | 0x08);
-//  LCD_WIDTH = 240;
-//  LCD_HEIGHT = 320;
-//  break;
-//  case SCREEN_HORIZONTAL_2:
-//  LCD_Write_Data(0x40 | 0x80 | 0x20 | 0x08);
-//  LCD_WIDTH = 320;
-//  LCD_HEIGHT = 240;
-//  break;
-//  default:
-//  break;
-//}
 
 void LCD_HardwareReset() {
   HAL_GPIO_WritePin(DRESET_GPIO_Port, DRESET_Pin, GPIO_PIN_SET);
@@ -149,53 +208,55 @@ void LCD_Init(void) {
   LCD_HardwareReset();
 
 // enable spi1
-  SPI1->CR1 |= SPI_CR1_SPE;// NSS (CS) pin is automatically pulled low
+  //SPI1->CR1 |= SPI_CR1_SPE;// NSS (CS) pin is automatically pulled low
   HAL_Delay(300);
 
 // Software reset
-  LCD_Write_Command(0x01);
+  ScreenWriteCmd(0x01); // 1
   HAL_Delay(150);
 
 // Color mode: 16bit/pixels
-  LCD_Write_Command(0x3A);
-  LCD_Write_Data(0x55);
+  ScreenWriteCmd(0x3A); // 0111010
+  ScreenWriteData(0x55);// 1010101
+                        // 1010001
   HAL_Delay(150);
 
 // Enable color inversion (INVON)
-  LCD_Write_Command(0x21);
+  ScreenWriteCmd(0x21); // 0100001
+                        // 1010001
 
 // Configure orientation stuff
-  LCD_Write_Command(0x36);
-  LCD_Write_Data(0b10110100);
+  ScreenWriteCmd(0x36);
+  ScreenWriteData(0b10110100);
 
 
 // Exit sleep
-  LCD_Write_Command(0x11);
+  ScreenWriteCmd(0x11);
   HAL_Delay(150);
 
 // Turn on display
-  LCD_Write_Command(0x29);
+  ScreenWriteCmd(0x29);
   HAL_Delay(400);
 
 // Fill white
   LCD_Fill_Screen(WHITE);
 
 // Draw colors columns
-  LCD_Set_Address(30, 30, LCD_SCREEN_WIDTH - 30, LCD_SCREEN_HEIGHT - 30);
-  uint32_t size = (LCD_SCREEN_WIDTH - 59) * 20;
-  LCD_Draw_Colour_Burst(BLACK, size);
-  LCD_Draw_Colour_Burst(WHITE, size);
-  LCD_Draw_Colour_Burst(BLUE, size);
-  LCD_Draw_Colour_Burst(GREEN, size);
-  LCD_Draw_Colour_Burst(RED, size);
-  LCD_Draw_Colour_Burst(BLACK, 4 * size);
+//  LCD_Set_Address(30, 30, LCD_SCREEN_WIDTH - 30, LCD_SCREEN_HEIGHT - 30);
+//  uint32_t size = (LCD_SCREEN_WIDTH - 59) * 20;
+//  LCD_Draw_Colour_Burst(BLACK, size);
+//  LCD_Draw_Colour_Burst(WHITE, size);
+//  LCD_Draw_Colour_Burst(BLUE, size);
+//  LCD_Draw_Colour_Burst(GREEN, size);
+//  LCD_Draw_Colour_Burst(RED, size);
+//  LCD_Draw_Colour_Burst(BLACK, 4 * size);
 
 // Draw rectangles in the angles
-  LCD_Draw_Rectangle(1, 1, 20, 20, RED);
-  LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, 1, 20, 20, GREEN);
-  LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, LCD_SCREEN_HEIGHT - 21, 20, 20,
-  MAGENTA);
-  LCD_Draw_Rectangle(1, LCD_SCREEN_HEIGHT - 21, 20, 20, BLUE);
+//  LCD_Draw_Rectangle(1, 1, 20, 20, RED);
+//  LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, 1, 20, 20, GREEN);
+//  LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, LCD_SCREEN_HEIGHT - 21, 20, 20,
+//  MAGENTA);
+//  LCD_Draw_Rectangle(1, LCD_SCREEN_HEIGHT - 21, 20, 20, BLUE);
 
 // STARTING ROTATION
 //LCD_Set_Rotation(SCREEN_HORIZONTAL_1);
@@ -204,14 +265,14 @@ void LCD_Init(void) {
 //INTERNAL FUNCTION OF LIBRARY
 /*Sends block colour information to LCD*/
 void LCD_Draw_Colour_Burst(uint16_t color, uint32_t size) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
-  DATA
-  ;
+  //while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
+//  DATA;
   for (uint32_t j = 0; j < size; j++) {
-    while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
-    SPI1->DR = (color >> 8) & 0xFF;
-    while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
-    SPI1->DR = color & 0xFF;
+    ScreenWriteData(color);
+//    while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
+//    SPI1->DR = (color >> 8) & 0xFF;
+//    while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
+//    SPI1->DR = color & 0xFF;
   }
 }
 
