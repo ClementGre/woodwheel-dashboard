@@ -23,79 +23,40 @@
 //	copies or substantial portions of the Software.
 //
 
-/* Includes ------------------------------------------------------------------*/
 #include "LCD_driver.h"
 #include "5x5_font.h"
 #include "stm32f1xx.h"
 
-/* Global Variables ------------------------------------------------------------------*/
-volatile uint16_t LCD_HEIGHT = LCD_SCREEN_HEIGHT;
-volatile uint16_t LCD_WIDTH = LCD_SCREEN_WIDTH;
-
-/* SPI3 & GPIOs init function */
-//void LCD_SPI_Init(void) {
-////__HAL_RCC_SPI3_CLK_ENABLE();
-//  RCC->APB1ENR1 |= RCC_APB1ENR1_SPI3EN;// SPI3 clock enable
-//  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;// GPIOC clock enable
-//
-//  /** CS & DC GPIO signals configuration
-//   PC8     ------> LCD_CS_PIN
-//   PC11    ------> LCD_DC_PIN
-//   */
-//  GPIOC->BSRR = LCD_CS_PIN | (LCD_DC_PIN << 16);//CS à 1 et DC à 0
-//  GPIOC->MODER |= (1 << 16) | (1 << 22);//GPIO out
-//  GPIOC->MODER &= ~((1 << 17) | (1 << 23));//mise à 0
-//  GPIOC->OTYPER &= (GPIO_OTYPER_OT8 | GPIO_OTYPER_OT11);//PC8 & 11 en PP
-//  GPIOC->OSPEEDR |= (3 << 16) | (3 << 22);//High speed
-//
-//  /**SPI3 GPIO Configuration
-//   PC10     ------> SPI3_SCK
-//   PC12     ------> SPI3_MOSI */
-//  GPIOC->AFR[1] |= (6 << 8) | (6 << 16);//PC10 en AF6 : SPI3_SCK, PC12 en AF6 : SPI3_MOSI
-//  GPIOC->AFR[1] &= 0xFFF6F6FF;//Mise à 0
-//  GPIOC->MODER |= (2 << 20) | (2 << 24);//MODE AF
-//  GPIOC->MODER &= 0xFEEFFFFF;//Mise à 0
-//  GPIOC->OTYPER &= (GPIO_OTYPER_OT10 | GPIO_OTYPER_OT12);//PC10 & 12 en PP
-//  GPIOC->OSPEEDR |= (3 << 24) | (3 << 20);//High speed
-//
-//  /*Configure module SPI3*/
-//  SPI3->CR1 = SPI_CR1_SSM | SPI_CR1_SSI;//CS soft, SSI à 1 sinon decl. mode fault
-//  SPI3->CR1 |= SPI_CR1_MSTR;// 0 sauf SPE et mode Master, BR = 0 => /2=> Fsck=40M
-//  SPI3->CR2 = 0x0700 | SPI_CR2_FRXTH;// | SPI_CR2_NSSP;			//mode 8 bits, ITs disabled, no DMA, FRXTH doit être à 1 en 8 bits
-//  SPI3->CR1 |= SPI_CR1_SPE;
-//
-//}
-/* Send command (char) to LCD via SPI bus */
 void LCD_Write_Command(uint8_t Command) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0);
+  while ((SPI1->SR & SPI_SR_BSY) != 0); // Wait that everything is sent before changing the RS pin
   CMD
   ;
   while ((SPI1->SR & SPI_SR_TXE) == 0);
-  SPI1->DR = Command;// Cast sur pointeur, pour ecriture 8 bits. Sinon l'acces 16 bits provoque un tfert 16 bits
+  SPI1->DR = Command;
 }
 /* Send Data (char) to LCD via SPI bus */
 void LCD_Write_Data(uint8_t Data) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0);//Attendre fin envoi trame
+  while ((SPI1->SR & SPI_SR_BSY) != 0); // Wait that everything is sent before changing the RS pin
   DATA
   ;
-  while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
+  while ((SPI1->SR & SPI_SR_TXE) == 0);
   SPI1->DR = Data;
 }
 void LCD_Write_Data16(uint16_t data) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
+  while ((SPI1->SR & SPI_SR_BSY) != 0); // Wait that everything is sent before changing the RS pin
   DATA
   ;
-  while ((SPI1->SR & SPI_SR_TXE) == 0);// Wait for TX buffer empty
+  while ((SPI1->SR & SPI_SR_TXE) == 0);
   SPI1->DR = (data >> 8) & 0xFF;// Send MSB
-  while ((SPI1->SR & SPI_SR_TXE) == 0);// Wait for TX buffer empty
+  while ((SPI1->SR & SPI_SR_TXE) == 0);
   SPI1->DR = data & 0xFF;// Send LSB
 }
 
 /* Set the frame to draw into and sends a write into frame command */
 void LCD_Set_Address(uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2) {
   LCD_Write_Command(0x2A);
-  LCD_Write_Data16(X1 + 10);
-  LCD_Write_Data16(X2 + 10);
+  LCD_Write_Data16(X1);
+  LCD_Write_Data16(X2);
 
   LCD_Write_Command(0x2B);
   LCD_Write_Data16(Y1 + 19);
@@ -103,37 +64,6 @@ void LCD_Set_Address(uint16_t X1, uint16_t Y1, uint16_t X2, uint16_t Y2) {
 
   LCD_Write_Command(0x2C);
 }
-
-//void LCD_Set_Rotation(uint8_t Rotation) {
-//
-//  uint8_t screen_rotation = Rotation;
-//
-//  LCD_Write_Command(0x36);
-//
-//  switch (screen_rotation)
-//  case SCREEN_VERTICAL_1:
-//    LCD_Write_Data(0x40 | 0x08);
-//  LCD_WIDTH = 240;
-//  LCD_HEIGHT = 320;
-//  break;
-//  case SCREEN_HORIZONTAL_1:
-//  LCD_Write_Data(0x20 | 0x08);
-//  LCD_WIDTH = 320;
-//  LCD_HEIGHT = 240;
-//  break;
-//  case SCREEN_VERTICAL_2:
-//  LCD_Write_Data(0x80 | 0x08);
-//  LCD_WIDTH = 240;
-//  LCD_HEIGHT = 320;
-//  break;
-//  case SCREEN_HORIZONTAL_2:
-//  LCD_Write_Data(0x40 | 0x80 | 0x20 | 0x08);
-//  LCD_WIDTH = 320;
-//  LCD_HEIGHT = 240;
-//  break;
-//  default:
-//  break;
-//}
 
 void LCD_HardwareReset() {
   HAL_GPIO_WritePin(DRESET_GPIO_Port, DRESET_Pin, GPIO_PIN_SET);
@@ -166,8 +96,7 @@ void LCD_Init(void) {
 
 // Configure orientation stuff
   LCD_Write_Command(0x36);
-  LCD_Write_Data(0b10110100);
-
+  LCD_Write_Data(0b00111100);
 
 // Exit sleep
   LCD_Write_Command(0x11);
@@ -181,8 +110,8 @@ void LCD_Init(void) {
   LCD_Fill_Screen(WHITE);
 
 // Draw colors columns
-  LCD_Set_Address(30, 30, LCD_SCREEN_WIDTH - 30, LCD_SCREEN_HEIGHT - 30);
-  uint32_t size = (LCD_SCREEN_WIDTH - 59) * 20;
+  LCD_Set_Address(30, 30, LCD_WIDTH - 30, LCD_HEIGHT - 30);
+  uint32_t size = (LCD_WIDTH - 59) * 20;
   LCD_Draw_Colour_Burst(BLACK, size);
   LCD_Draw_Colour_Burst(WHITE, size);
   LCD_Draw_Colour_Burst(BLUE, size);
@@ -192,86 +121,41 @@ void LCD_Init(void) {
 
 // Draw rectangles in the angles
   LCD_Draw_Rectangle(1, 1, 20, 20, RED);
-  LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, 1, 20, 20, GREEN);
-  LCD_Draw_Rectangle(LCD_SCREEN_WIDTH - 21, LCD_SCREEN_HEIGHT - 21, 20, 20,
-  MAGENTA);
-  LCD_Draw_Rectangle(1, LCD_SCREEN_HEIGHT - 21, 20, 20, BLUE);
+  LCD_Draw_Rectangle(LCD_WIDTH - 21, 1, 20, 20, GREEN);
+  LCD_Draw_Rectangle(LCD_WIDTH - 21, LCD_HEIGHT - 21, 20, 20,
+  BLACK);
+  LCD_Draw_Rectangle(1, LCD_HEIGHT - 21, 20, 20, BLUE);
 
-// STARTING ROTATION
-//LCD_Set_Rotation(SCREEN_HORIZONTAL_1);
+  // Test drawing text
+  char text[] = "test bro";
+  LCD_Draw_Text(&text, 30, 100, WHITE, 20, RED);
 }
 
-//INTERNAL FUNCTION OF LIBRARY
-/*Sends block colour information to LCD*/
+//INTERNAL FUNCTIONS OF THE LIBRARY
+
 void LCD_Draw_Colour_Burst(uint16_t color, uint32_t size) {
-  while ((SPI1->SR & SPI_SR_BSY) != 0);// Wait until SPI is not busy
+  while ((SPI1->SR & SPI_SR_BSY) != 0); // Wait that everything is sent before changing the RS pin
   DATA
   ;
   for (uint32_t j = 0; j < size; j++) {
-    while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
+    while ((SPI1->SR & SPI_SR_TXE) == 0);
     SPI1->DR = (color >> 8) & 0xFF;
-    while ((SPI1->SR & SPI_SR_TXE) == 0);// Waiting for TX register to be available.
+    while ((SPI1->SR & SPI_SR_TXE) == 0);
     SPI1->DR = color & 0xFF;
   }
 }
 
-//FILL THE ENTIRE SCREEN WITH SELECTED COLOUR (either #define-d ones or custom 16bit)
-/*Sets address (entire screen) and Sends Height*Width ammount of colour information to LCD*/
 void LCD_Fill_Screen(uint16_t color) {
   LCD_Draw_Rectangle(0, 0, LCD_WIDTH, LCD_HEIGHT, color);
 }
 
-//DRAW PIXEL AT XY POSITION WITH SELECTED COLOUR
-//
-//Location is dependant on screen orientation. x0 and y0 locations change with orientations.
-//Using pixels to draw big simple structures is not recommended as it is really slow
-//Try using either rectangles or lines if possible
-//
-//void LCD_Draw_Pixel(uint16_t X, uint16_t Y, uint16_t Colour) {
-//  if ((X >= LCD_WIDTH) || (Y >= LCD_HEIGHT)) return;//OUT OF BOUNDS!
-//
-////ADDRESS
-//  LCD_Write_Command(0x2A);
-//
-////XDATA
-//  DATA
-//  ;
-//  CS_ON;
-//  SPI3->DR = (X >> 8) | (X << 8);//inversion MSB / LSB pour envoi des 2 mots 8 bits en 1W 16bits
-////Pas d'att si FIFO full (TX buffer Empty=0) car juste 2 écriture 16 bits tiennent dans FIFO
-//  SPI3->DR = ((X + 1) >> 8) | ((X + 1) << 8);
-//  while ((SPI3->SR & SPI_SR_BSY) != 0);//Attendre fin envoi trame
-//  CS_OFF;
-//
-////ADDRESS
-//  LCD_Write_Command(0x2B);
-//
-////YDATA
-//  DATA
-//  ;
-//  CS_ON;
-//  SPI3->DR = (Y >> 8) | (Y << 8);
-//  SPI3->DR = ((Y + 1) >> 8) | ((Y + 1) << 8);
-//  while ((SPI3->SR & SPI_SR_BSY) != 0);//Attendre fin envoi trame
-//  CS_OFF;
-//
-////ADDRESS
-//  LCD_Write_Command(0x2C);
-//
-////COLOUR
-//  DATA
-//  ;
-//  CS_ON;
-//  SPI3->DR = (Colour >> 8) | (Colour << 8);
-//  while ((SPI3->SR & SPI_SR_BSY) != 0);//Attendre fin envoi trame
-//  CS_OFF;
-//}
 
-//DRAW RECTANGLE OF SET SIZE AND HEIGTH AT X and Y POSITION WITH CUSTOM COLOUR
-//
-//Rectangle is hollow. X and Y positions mark the upper left corner of rectangle
-//As with all other draw calls x0 and y0 locations dependant on screen orientation
-//
+void LCD_Draw_Pixel(uint16_t x, uint16_t y, uint16_t color) {
+  if ((x >= LCD_WIDTH) || (y >= LCD_HEIGHT)) return;
+
+  LCD_Set_Address(x, y, x, y);
+  LCD_Draw_Colour_Burst(color, 1);
+}
 
 void LCD_Draw_Rectangle(
     uint16_t X,
@@ -290,7 +174,6 @@ void LCD_Draw_Rectangle(
   LCD_Draw_Colour_Burst(Colour, Height * Width);
 }
 
-//DRAW LINE FROM X,Y LOCATION to X+Width,Y LOCATION
 void LCD_Draw_Horizontal_Line(
     uint16_t X,
     uint16_t Y,
@@ -304,7 +187,6 @@ void LCD_Draw_Horizontal_Line(
   LCD_Draw_Colour_Burst(Colour, Width);
 }
 
-//DRAW LINE FROM X,Y LOCATION to X,Y+Height LOCATION
 void LCD_Draw_Vertical_Line(
     uint16_t X,
     uint16_t Y,
@@ -318,9 +200,6 @@ void LCD_Draw_Vertical_Line(
   LCD_Draw_Colour_Burst(Colour, Height);
 }
 
-/*********************Partie de la Lib issue de LCD_GFX**************************/
-
-/*Draw hollow circle at X,Y location with specified radius and colour. X and Y represent circles center */
 void LCD_Draw_Hollow_Circle(
     uint16_t X,
     uint16_t Y,
@@ -355,7 +234,7 @@ void LCD_Draw_Hollow_Circle(
   }
 }
 
-/*Draw filled circle at X,Y location with specified radius and colour. X and Y represent circles center */
+
 void LCD_Draw_Filled_Circle(
     uint16_t X,
     uint16_t Y,
@@ -391,7 +270,6 @@ void LCD_Draw_Filled_Circle(
 //TODO:	https://stackoverflow.com/questions/1201200/fast-algorithm-for-drawing-filled-circles
 }
 
-/*Draw a hollow rectangle between positions X0,Y0 and X1,Y1 with specified colour*/
 void LCD_Draw_Hollow_Rectangle_Coord(
     uint16_t X0,
     uint16_t Y0,
@@ -435,7 +313,6 @@ void LCD_Draw_Hollow_Rectangle_Coord(
 
 }
 
-/*Draw a filled rectangle between positions X0,Y0 and X1,Y1 with specified colour*/
 void LCD_Draw_Filled_Rectangle_Coord(
     uint16_t X0,
     uint16_t Y0,

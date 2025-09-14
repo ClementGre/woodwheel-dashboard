@@ -1,4 +1,4 @@
-/* USER CODE BEGIN Header */
+/* USER CODE BEGIN */
 /**
   ******************************************************************************
   * @file           : main.c
@@ -15,52 +15,55 @@
   *
   ******************************************************************************
   */
-/* USER CODE END Header */
+/* USER CODE END */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 
-/* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */
 
-/* USER CODE END Includes */
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN */
+#include "dashboard.h"
+#include "LCD_driver.h"
+
+/* USER CODE END */
 
 /* Private typedef -----------------------------------------------------------*/
-/* USER CODE BEGIN PTD */
+/* USER CODE BEGIN */
 
-/* USER CODE END PTD */
+/* USER CODE END */
 
 /* Private define ------------------------------------------------------------*/
-/* USER CODE BEGIN PD */
+/* USER CODE BEGIN */
 
-/* USER CODE END PD */
+/* USER CODE END */
 
 /* Private macro -------------------------------------------------------------*/
-/* USER CODE BEGIN PM */
+/* USER CODE BEGIN */
 
-/* USER CODE END PM */
+/* USER CODE END */
 
 /* Private variables ---------------------------------------------------------*/
 SPI_HandleTypeDef hspi1;
 
 UART_HandleTypeDef huart1;
 
-/* USER CODE BEGIN PV */
+/* USER CODE BEGIN */
 
-/* USER CODE END PV */
+/* USER CODE END */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_USART1_UART_Init(void);
-/* USER CODE BEGIN PFP */
+/* USER CODE BEGIN */
 
-/* USER CODE END PFP */
+/* USER CODE END */
 
 /* Private user code ---------------------------------------------------------*/
-/* USER CODE BEGIN 0 */
+/* USER CODE BEGIN */
 
-/* USER CODE END 0 */
+/* USER CODE END */
 
 /**
   * @brief  The application entry point.
@@ -69,47 +72,46 @@ static void MX_USART1_UART_Init(void);
 int main(void)
 {
 
-  /* USER CODE BEGIN 1 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END 1 */
+/* USER CODE END */
 
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
-  /* USER CODE BEGIN Init */
+/* USER CODE BEGIN */
 
-  /* USER CODE END Init */
+/* USER CODE END */
 
   /* Configure the system clock */
   SystemClock_Config();
 
-  /* USER CODE BEGIN SysInit */
+/* USER CODE BEGIN */
 
-  /* USER CODE END SysInit */
+/* USER CODE END */
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_SPI1_Init();
   MX_USART1_UART_Init();
-  /* USER CODE BEGIN 2 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END 2 */
+  run_dashboard_loop();
+
+/* USER CODE END */
 
   /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
+/* USER CODE BEGIN */
   while (1)
   {
-    LCD_Init();
-    HAL_Delay(10000);
-    HAL_Delay(10);
 
-    /* USER CODE END WHILE */
+/* USER CODE END */
 
-    /* USER CODE BEGIN 3 */
+/* USER CODE BEGIN */
   }
-  /* USER CODE END 3 */
+/* USER CODE END */
 }
 
 /**
@@ -158,13 +160,13 @@ void SystemClock_Config(void)
 static void MX_SPI1_Init(void)
 {
 
-  /* USER CODE BEGIN SPI1_Init 0 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END SPI1_Init 0 */
+/* USER CODE END */
 
-  /* USER CODE BEGIN SPI1_Init 1 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END SPI1_Init 1 */
+/* USER CODE END */
   /* SPI1 parameter configuration*/
   hspi1.Instance = SPI1;
   hspi1.Init.Mode = SPI_MODE_MASTER;
@@ -182,9 +184,9 @@ static void MX_SPI1_Init(void)
   {
     Error_Handler();
   }
-  /* USER CODE BEGIN SPI1_Init 2 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END SPI1_Init 2 */
+/* USER CODE END */
 
 }
 
@@ -196,13 +198,13 @@ static void MX_SPI1_Init(void)
 static void MX_USART1_UART_Init(void)
 {
 
-  /* USER CODE BEGIN USART1_Init 0 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END USART1_Init 0 */
+/* USER CODE END */
 
-  /* USER CODE BEGIN USART1_Init 1 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END USART1_Init 1 */
+/* USER CODE END */
   huart1.Instance = USART1;
   huart1.Init.BaudRate = 115200;
   huart1.Init.WordLength = UART_WORDLENGTH_8B;
@@ -215,9 +217,9 @@ static void MX_USART1_UART_Init(void)
   {
     Error_Handler();
   }
-  /* USER CODE BEGIN USART1_Init 2 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END USART1_Init 2 */
+/* USER CODE END */
 
 }
 
@@ -229,9 +231,9 @@ static void MX_USART1_UART_Init(void)
 static void MX_GPIO_Init(void)
 {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
-  /* USER CODE BEGIN MX_GPIO_Init_1 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END MX_GPIO_Init_1 */
+/* USER CODE END */
 
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOC_CLK_ENABLE();
@@ -302,14 +304,14 @@ static void MX_GPIO_Init(void)
   /*Configure peripheral I/O remapping */
   __HAL_AFIO_REMAP_PD01_ENABLE();
 
-  /* USER CODE BEGIN MX_GPIO_Init_2 */
+/* USER CODE BEGIN */
 
-  /* USER CODE END MX_GPIO_Init_2 */
+/* USER CODE END */
 }
 
-/* USER CODE BEGIN 4 */
+/* USER CODE BEGIN */
 
-/* USER CODE END 4 */
+/* USER CODE END */
 
 /**
   * @brief  This function is executed in case of error occurrence.
@@ -317,13 +319,13 @@ static void MX_GPIO_Init(void)
   */
 void Error_Handler(void)
 {
-  /* USER CODE BEGIN Error_Handler_Debug */
+/* USER CODE BEGIN */
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
   while (1)
   {
   }
-  /* USER CODE END Error_Handler_Debug */
+/* USER CODE END */
 }
 #ifdef USE_FULL_ASSERT
 /**
@@ -335,9 +337,9 @@ void Error_Handler(void)
   */
 void assert_failed(uint8_t *file, uint32_t line)
 {
-  /* USER CODE BEGIN 6 */
+/* USER CODE BEGIN */
   /* User can add his own implementation to report the file name and line number,
      ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
-  /* USER CODE END 6 */
+/* USER CODE END */
 }
 #endif /* USE_FULL_ASSERT */
