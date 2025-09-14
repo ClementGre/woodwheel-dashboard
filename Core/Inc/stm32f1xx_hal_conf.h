@@ -1,4 +1,4 @@
-/* USER CODE BEGIN */
+/* USER CODE BEGIN Header */
 /**
   ******************************************************************************
   * @file    stm32f1xx_hal_conf.h
@@ -15,7 +15,7 @@
   *
   ******************************************************************************
   */
-/* USER CODE END */
+/* USER CODE END Header */
 
 /* Define to prevent recursive inclusion -------------------------------------*/
 #ifndef __STM32F1xx_HAL_CONF_H

@@ -1,4 +1,4 @@
-/* USER CODE BEGIN */
+/* USER CODE BEGIN Header */
 /**
   ******************************************************************************
   * @file           : main.c
@@ -15,49 +15,49 @@
   *
   ******************************************************************************
   */
-/* USER CODE END */
+/* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 
 /* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN */
+/* USER CODE BEGIN Includes */
 
-/* USER CODE END */
+/* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
-/* USER CODE BEGIN */
+/* USER CODE BEGIN PTD */
 
-/* USER CODE END */
+/* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
-/* USER CODE BEGIN */
+/* USER CODE BEGIN PD */
 
-/* USER CODE END */
+/* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
-/* USER CODE BEGIN */
+/* USER CODE BEGIN PM */
 
-/* USER CODE END */
+/* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
 UART_HandleTypeDef huart1;
 
-/* USER CODE BEGIN */
+/* USER CODE BEGIN PV */
 
-/* USER CODE END */
+/* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_USART1_UART_Init(void);
-/* USER CODE BEGIN */
+/* USER CODE BEGIN PFP */
 
-/* USER CODE END */
+/* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
-/* USER CODE BEGIN */
+/* USER CODE BEGIN 0 */
 
-/* USER CODE END */
+/* USER CODE END 0 */
 
 /**
   * @brief  The application entry point.
@@ -66,45 +66,45 @@ static void MX_USART1_UART_Init(void);
 int main(void)
 {
 
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN 1 */
 
-/* USER CODE END */
+  /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
 
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN Init */
 
-/* USER CODE END */
+  /* USER CODE END Init */
 
   /* Configure the system clock */
   SystemClock_Config();
 
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN SysInit */
 
-/* USER CODE END */
+  /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_USART1_UART_Init();
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN 2 */
 
-/* USER CODE END */
+  /* USER CODE END 2 */
 
   /* Infinite loop */
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN WHILE */
   while (1)
   {
-/* USER CODE END */
-
-/* USER CODE BEGIN */
     LCD_Init();
-    HAL_Delay(3000);
+    HAL_Delay(1000);
     __NOP();
+    /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
   }
-/* USER CODE END */
+  /* USER CODE END 3 */
 }
 
 /**
@@ -153,13 +153,13 @@ void SystemClock_Config(void)
 static void MX_USART1_UART_Init(void)
 {
 
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN USART1_Init 0 */
 
-/* USER CODE END */
+  /* USER CODE END USART1_Init 0 */
 
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN USART1_Init 1 */
 
-/* USER CODE END */
+  /* USER CODE END USART1_Init 1 */
   huart1.Instance = USART1;
   huart1.Init.BaudRate = 115200;
   huart1.Init.WordLength = UART_WORDLENGTH_8B;
@@ -172,9 +172,9 @@ static void MX_USART1_UART_Init(void)
   {
     Error_Handler();
   }
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN USART1_Init 2 */
 
-/* USER CODE END */
+  /* USER CODE END USART1_Init 2 */
 
 }
 
@@ -186,9 +186,9 @@ static void MX_USART1_UART_Init(void)
 static void MX_GPIO_Init(void)
 {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN MX_GPIO_Init_1 */
 
-/* USER CODE END */
+  /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOC_CLK_ENABLE();
@@ -218,20 +218,27 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pin = DB10_Pin|DB8_Pin|DB6_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
   /*Configure GPIO pins : DB4_Pin DB2_Pin */
   GPIO_InitStruct.Pin = DB4_Pin|DB2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : DB0_Pin DRESET_Pin DCX_Pin MCU_CS_Pin
-                           MCU_WR_Pin IM2_Pin IM1_Pin DB14_Pin */
-  GPIO_InitStruct.Pin = DB0_Pin|DRESET_Pin|DCX_Pin|MCU_CS_Pin
-                          |MCU_WR_Pin|IM2_Pin|IM1_Pin|DB14_Pin;
+  /*Configure GPIO pins : DB0_Pin DCX_Pin MCU_CS_Pin MCU_WR_Pin
+                           DB14_Pin */
+  GPIO_InitStruct.Pin = DB0_Pin|DCX_Pin|MCU_CS_Pin|MCU_WR_Pin
+                          |DB14_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : DRESET_Pin IM2_Pin IM1_Pin */
+  GPIO_InitStruct.Pin = DRESET_Pin|IM2_Pin|IM1_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -251,26 +258,33 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pins : DB1_Pin DB3_Pin DB5_Pin DB7_Pin
                            DB9_Pin DB11_Pin DB13_Pin DB15_Pin
-                           IM0_Pin DRDX_Pin DB12_Pin */
+                           DRDX_Pin DB12_Pin */
   GPIO_InitStruct.Pin = DB1_Pin|DB3_Pin|DB5_Pin|DB7_Pin
                           |DB9_Pin|DB11_Pin|DB13_Pin|DB15_Pin
-                          |IM0_Pin|DRDX_Pin|DB12_Pin;
+                          |DRDX_Pin|DB12_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : IM0_Pin */
+  GPIO_InitStruct.Pin = IM0_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  HAL_GPIO_Init(IM0_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure peripheral I/O remapping */
   __HAL_AFIO_REMAP_PD01_ENABLE();
 
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN MX_GPIO_Init_2 */
 
-/* USER CODE END */
+  /* USER CODE END MX_GPIO_Init_2 */
 }
 
-/* USER CODE BEGIN */
+/* USER CODE BEGIN 4 */
 
-/* USER CODE END */
+/* USER CODE END 4 */
 
 /**
   * @brief  This function is executed in case of error occurrence.
@@ -278,13 +292,13 @@ static void MX_GPIO_Init(void)
   */
 void Error_Handler(void)
 {
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN Error_Handler_Debug */
   /* User can add his own implementation to report the HAL error return state */
   __disable_irq();
   while (1)
   {
   }
-/* USER CODE END */
+  /* USER CODE END Error_Handler_Debug */
 }
 #ifdef USE_FULL_ASSERT
 /**
@@ -296,9 +310,9 @@ void Error_Handler(void)
   */
 void assert_failed(uint8_t *file, uint32_t line)
 {
-/* USER CODE BEGIN */
+  /* USER CODE BEGIN 6 */
   /* User can add his own implementation to report the file name and line number,
      ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
-/* USER CODE END */
+  /* USER CODE END 6 */
 }
 #endif /* USE_FULL_ASSERT */

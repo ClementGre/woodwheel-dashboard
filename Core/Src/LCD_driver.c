@@ -34,26 +34,26 @@ volatile uint16_t LCD_WIDTH = LCD_SCREEN_WIDTH;
 
 
 // Set all 16 data pins (DB0-DB15) based on a 16-bit value
-void SetDataPins(uint16_t value) {
-    GPIOA->BSRR = (value & (1 << 0) ? DB0_Pin : (DB0_Pin << 16)) |    // DB0 (GPIOA)
-                  (value & (1 << 14) ? DB14_Pin : (DB14_Pin << 16));  // DB14 (GPIOA)
-    GPIOB->BSRR = (value & (1 << 1) ? DB1_Pin : (DB1_Pin << 16)) |    // DB1 (GPIOB)
-                  (value & (1 << 3) ? DB3_Pin : (DB3_Pin << 16)) |    // DB3 (GPIOB)
-                  (value & (1 << 5) ? DB5_Pin : (DB5_Pin << 16)) |    // DB5 (GPIOB)
-                  (value & (1 << 7) ? DB7_Pin : (DB7_Pin << 16)) |    // DB7 (GPIOB)
-                  (value & (1 << 9) ? DB9_Pin : (DB9_Pin << 16)) |    // DB9 (GPIOB)
-                  (value & (1 << 11) ? DB11_Pin : (DB11_Pin << 16)) | // DB11 (GPIOB)
-                  (value & (1 << 12) ? DB12_Pin : (DB12_Pin << 16)) | // DB12 (GPIOB)
-                  (value & (1 << 13) ? DB13_Pin : (DB13_Pin << 16)) | // DB13 (GPIOB)
-                  (value & (1 << 15) ? DB15_Pin : (DB15_Pin << 16));  // DB15 (GPIOB)
-
-    GPIOD->BSRR = (value & (1 << 2) ? DB2_Pin : (DB2_Pin << 16)) |    // DB2 (GPIOD)
-                  (value & (1 << 4) ? DB4_Pin : (DB4_Pin << 16));     // DB4 (GPIOD)
-
-    GPIOC->BSRR = (value & (1 << 6) ? DB6_Pin : (DB6_Pin << 16)) |    // DB6 (GPIOC)
-                  (value & (1 << 8) ? DB8_Pin : (DB8_Pin << 16)) |    // DB8 (GPIOC)
-                  (value & (1 << 10) ? DB10_Pin : (DB10_Pin << 16));  // DB10 (GPIOC)
-}
+//void SetDataPins(uint16_t value) {
+//    GPIOA->BSRR = (value & (1 << 0) ? DB0_Pin : (DB0_Pin << 16)) |    // DB0 (GPIOA)
+//                  (value & (1 << 14) ? DB14_Pin : (DB14_Pin << 16));  // DB14 (GPIOA)
+//    GPIOB->BSRR = (value & (1 << 1) ? DB1_Pin : (DB1_Pin << 16)) |    // DB1 (GPIOB)
+//                  (value & (1 << 3) ? DB3_Pin : (DB3_Pin << 16)) |    // DB3 (GPIOB)
+//                  (value & (1 << 5) ? DB5_Pin : (DB5_Pin << 16)) |    // DB5 (GPIOB)
+//                  (value & (1 << 7) ? DB7_Pin : (DB7_Pin << 16)) |    // DB7 (GPIOB)
+//                  (value & (1 << 9) ? DB9_Pin : (DB9_Pin << 16)) |    // DB9 (GPIOB)
+//                  (value & (1 << 11) ? DB11_Pin : (DB11_Pin << 16)) | // DB11 (GPIOB)
+//                  (value & (1 << 12) ? DB12_Pin : (DB12_Pin << 16)) | // DB12 (GPIOB)
+//                  (value & (1 << 13) ? DB13_Pin : (DB13_Pin << 16)) | // DB13 (GPIOB)
+//                  (value & (1 << 15) ? DB15_Pin : (DB15_Pin << 16));  // DB15 (GPIOB)
+//
+//    GPIOD->BSRR = (value & (1 << 2) ? DB2_Pin : (DB2_Pin << 16)) |    // DB2 (GPIOD)
+//                  (value & (1 << 4) ? DB4_Pin : (DB4_Pin << 16));     // DB4 (GPIOD)
+//
+//    GPIOC->BSRR = (value & (1 << 6) ? DB6_Pin : (DB6_Pin << 16)) |    // DB6 (GPIOC)
+//                  (value & (1 << 8) ? DB8_Pin : (DB8_Pin << 16)) |    // DB8 (GPIOC)
+//                  (value & (1 << 10) ? DB10_Pin : (DB10_Pin << 16));  // DB10 (GPIOC)
+//}
 //void SetDataPins(uint16_t value) {
 //    // Reset all data pins to 0 first (using BRR)
 //    GPIOA->BRR = DB0_Pin | DB14_Pin;  // Reset DB0, DB14 (GPIOA)
@@ -80,79 +80,123 @@ void SetDataPins(uint16_t value) {
 //    if (value & (1 << 14)) GPIOA->BSRR = DB14_Pin;     // DB14 (GPIOA)
 //    if (value & (1 << 15)) GPIOB->BSRR = DB15_Pin;     // DB15 (GPIOB)
 //}
-//typedef struct {
-//    GPIO_TypeDef* port;
-//    uint16_t pin;
-//} DataPin;
+typedef struct {
+    GPIO_TypeDef* port;
+    uint16_t pin;
+} DataPin;
+
+// Map each data bit (DB0-DB15) to its GPIO port and pin
+const DataPin dataPins[16] = {
+    {DB0_GPIO_Port,  DB0_Pin},   // DB0
+    {DB1_GPIO_Port,  DB1_Pin},   // DB1
+    {DB2_GPIO_Port,  DB2_Pin},   // DB2
+    {DB3_GPIO_Port,  DB3_Pin},   // DB3
+    {DB4_GPIO_Port,  DB4_Pin},   // DB4
+    {DB5_GPIO_Port,  DB5_Pin},   // DB5
+    {DB6_GPIO_Port,  DB6_Pin},   // DB6
+    {DB7_GPIO_Port,  DB7_Pin},   // DB7
+    {DB8_GPIO_Port,  DB8_Pin},   // DB8
+    {DB9_GPIO_Port,  DB9_Pin},   // DB9
+    {DB10_GPIO_Port, DB10_Pin},  // DB10
+    {DB11_GPIO_Port, DB11_Pin},  // DB11
+    {DB12_GPIO_Port, DB12_Pin},  // DB12
+    {DB13_GPIO_Port, DB13_Pin},  // DB13
+    {DB14_GPIO_Port, DB14_Pin},  // DB14
+    {DB15_GPIO_Port, DB15_Pin}   // DB15
+};
+
+void SetDataPins(uint16_t value) {
+    for (int i = 0; i < 16; i++) {
+        // Check if the i-th bit in 'value' is set
+        GPIO_PinState state = (value & (1 << i)) ? GPIO_PIN_SET : GPIO_PIN_RESET;
+
+        // Write the state to the corresponding GPIO pin
+        HAL_GPIO_WritePin(dataPins[i].port, dataPins[i].pin, state);
+    }
+}
+
+//void ScreenWriteCmd(uint16_t command) {
+//    MCU_RS_LOW();
+//    MCU_CS_LOW();
+//    SetDataPins(command);
+//    __NOP();
 //
-//// Map each data bit (DB0-DB15) to its GPIO port and pin
-//const DataPin dataPins[16] = {
-//    {DB0_GPIO_Port,  DB0_Pin},   // DB0
-//    {DB1_GPIO_Port,  DB1_Pin},   // DB1
-//    {DB2_GPIO_Port,  DB2_Pin},   // DB2
-//    {DB3_GPIO_Port,  DB3_Pin},   // DB3
-//    {DB4_GPIO_Port,  DB4_Pin},   // DB4
-//    {DB5_GPIO_Port,  DB5_Pin},   // DB5
-//    {DB6_GPIO_Port,  DB6_Pin},   // DB6
-//    {DB7_GPIO_Port,  DB7_Pin},   // DB7
-//    {DB8_GPIO_Port,  DB8_Pin},   // DB8
-//    {DB9_GPIO_Port,  DB9_Pin},   // DB9
-//    {DB10_GPIO_Port, DB10_Pin},  // DB10
-//    {DB11_GPIO_Port, DB11_Pin},  // DB11
-//    {DB12_GPIO_Port, DB12_Pin},  // DB12
-//    {DB13_GPIO_Port, DB13_Pin},  // DB13
-//    {DB14_GPIO_Port, DB14_Pin},  // DB14
-//    {DB15_GPIO_Port, DB15_Pin}   // DB15
-//};
+//    MCU_WR_LOW();
+//    __NOP(); __NOP(); __NOP(); __NOP();
+//    MCU_WR_HIGH();
+//    __NOP(); __NOP(); __NOP(); __NOP();
 //
-//void SetDataPins(uint16_t value) {
-//    for (int i = 0; i < 16; i++) {
-//        // Check if the i-th bit in 'value' is set
-//        GPIO_PinState state = (value & (1 << i)) ? GPIO_PIN_SET : GPIO_PIN_RESET;
-//
-//        // Write the state to the corresponding GPIO pin
-//        HAL_GPIO_WritePin(dataPins[i].port, dataPins[i].pin, state);
-//    }
+//    MCU_CS_HIGH();
 //}
-
+//void ScreenWriteData(uint16_t data) {
+//    MCU_RS_HIGH();
+//    MCU_CS_LOW();
+//    SetDataPins(data);
+//    __NOP();
+//
+//    MCU_WR_LOW();
+//    __NOP(); __NOP(); __NOP(); __NOP();
+//    MCU_WR_HIGH();
+//    __NOP(); __NOP(); __NOP(); __NOP();
+//
+//    MCU_CS_HIGH();
+//}
+// Write Command (optimized for timing)
 void ScreenWriteCmd(uint16_t command) {
-    __NOP(); __NOP(); // ~32 ns
-
+    // 1. Set RS to command mode (t_AS = 10 ns)
     MCU_RS_LOW();
-    //__NOP(); // ~16 ns
-    MCU_CS_LOW();
-    __NOP(); // ~16 ns
-    MCU_WR_LOW();
-    __NOP(); // ~16 ns
+    __NOP();  // 1 NOP = ~15.625 ns > 10 ns
 
+    // 2. Assert CS (t_AS = 10 ns)
+    MCU_CS_LOW();
+    __NOP();  // 1 NOP = ~15.625 ns > 10 ns
+
+    // 3. Set data pins (t_DSW = 10 ns)
     SetDataPins(command);
-    __NOP();
+    __NOP();  // 1 NOP = ~15.625 ns > 10 ns
 
-    MCU_WR_HIGH();
-    __NOP();
-
-    MCU_CS_HIGH();
-    __NOP();
-}
-void ScreenWriteData(uint16_t data) {
-    __NOP(); __NOP(); // ~32 ns
-
-    MCU_RS_HIGH();
-    //__NOP(); // ~16 ns
-    MCU_CS_LOW();
-    __NOP(); // ~16 ns
+    // 4. Pulse WR low (PWLW = 50 ns)
     MCU_WR_LOW();
-    __NOP(); // ~16 ns
-
-    SetDataPins(data);
-    __NOP();
-
+    __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();  // 4 NOPs = ~62.5 ns > 50 ns
+    __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();
     MCU_WR_HIGH();
-    __NOP();
 
+    __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();
+    // 5. Hold time (t_H = 15 ns)
+    __NOP(); __NOP(); __NOP(); __NOP();  // 4 NOPs
+
+    // 6. Deassert CS (t_AH = 5 ns)
     MCU_CS_HIGH();
-    __NOP();
 }
+
+// Write Data (same timing as command)
+void ScreenWriteData(uint16_t data) {
+    // 1. Set RS to data mode (t_AS = 10 ns)
+    MCU_RS_HIGH();
+    __NOP();  // 1 NOP
+
+    // 2. Assert CS (t_AS = 10 ns)
+    MCU_CS_LOW();
+    __NOP();  // 1 NOP
+
+    // 3. Set data pins (t_DSW = 10 ns)
+    SetDataPins(data);
+    __NOP();  // 1 NOP
+
+    // 4. Pulse WR low (PWLW = 50 ns)
+    MCU_WR_LOW();
+    __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();  // 4 NOPs
+    __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();
+    MCU_WR_HIGH();
+
+    __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();
+    // 5. Hold time (t_H = 15 ns)
+    __NOP(); __NOP(); __NOP(); __NOP();  // 4 NOPs
+
+    // 6. Deassert CS (t_AH = 5 ns)
+    MCU_CS_HIGH();
+}
+
 
 
 /* Send command (char) to LCD via SPI bus */
@@ -200,46 +244,42 @@ void LCD_HardwareReset() {
   HAL_GPIO_WritePin(DRESET_GPIO_Port, DRESET_Pin, GPIO_PIN_RESET);
   HAL_Delay(20);
   HAL_GPIO_WritePin(DRESET_GPIO_Port, DRESET_Pin, GPIO_PIN_SET);
-  HAL_Delay(150);
+  HAL_Delay(200);
 }
 
 void LCD_Init(void) {
 
+  MCU_RD_HIGH();
   LCD_HardwareReset();
-
-// enable spi1
-  //SPI1->CR1 |= SPI_CR1_SPE;// NSS (CS) pin is automatically pulled low
-  HAL_Delay(300);
 
 // Software reset
   ScreenWriteCmd(0x01); // 1
   HAL_Delay(150);
 
 // Color mode: 16bit/pixels
-  ScreenWriteCmd(0x3A); // 0111010
-  ScreenWriteData(0x55);// 1010101
-                        // 1010001
-  HAL_Delay(150);
+  ScreenWriteCmd(0x3A);
+  ScreenWriteData(0x55);
+  HAL_Delay(10);
 
 // Enable color inversion (INVON)
-  ScreenWriteCmd(0x21); // 0100001
+  //ScreenWriteCmd(0x21); // 0100001
                         // 1010001
 
 // Configure orientation stuff
-  ScreenWriteCmd(0x36);
-  ScreenWriteData(0b10110100);
+  //ScreenWriteCmd(0x36);
+  //ScreenWriteData(0b10110100);
 
 
 // Exit sleep
   ScreenWriteCmd(0x11);
-  HAL_Delay(150);
+  HAL_Delay(120);
 
 // Turn on display
   ScreenWriteCmd(0x29);
-  HAL_Delay(400);
+  HAL_Delay(100);
 
 // Fill white
-  LCD_Fill_Screen(WHITE);
+  LCD_Fill_Screen(RED);
 
 // Draw colors columns
 //  LCD_Set_Address(30, 30, LCD_SCREEN_WIDTH - 30, LCD_SCREEN_HEIGHT - 30);
