@@ -41,7 +41,7 @@ void GFX_DrawChar(
 uint16_t GFX_GetTextWidth(const char *text, const GFXfont *font, int8_t letter_spacing);
 
 // Alignment: 0 => Left, 1 => Center, 2 => Right
-void GFX_DrawText(
+uint16_t GFX_DrawText(
     uint16_t x,
     uint16_t y,
     const char *text,

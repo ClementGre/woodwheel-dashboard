@@ -96,7 +96,6 @@ void LCD_Init(void) {
   LCD_Write_Command(0x36);
   LCD_Write_Data(0b00111100);
 
-
 // Exit sleep
   LCD_Write_Command(0x11);
   HAL_Delay(150);
@@ -375,7 +374,6 @@ void LCD_Draw_Filled_Rectangle_Coord(
 //  while ((SPI3->SR & SPI_SR_BSY) != 0);//Attendre fin envoi trame
 //  CS_OFF;
 //}
-
 void LCD_DrawHollowRoundRect(
     uint16_t x,
     uint16_t y,
@@ -388,247 +386,260 @@ void LCD_DrawHollowRoundRect(
     uint16_t fill_color,
     uint8_t do_fill) {
 
-    uint8_t radius_top_lines = radius_top ? radius_top - 1 : 0;
-    uint8_t radius_bottom_lines = radius_bottom ? radius_bottom - 1 : 0;
+  uint8_t radius_top_lines = radius_top ? radius_top - 1 : 0;
+  uint8_t radius_bottom_lines = radius_bottom ? radius_bottom - 1 : 0;
 
-    // Fill interior if requested
-    if (do_fill) {
-        uint16_t x_inner, y_inner, w_inner, h_inner;
-        uint8_t radius_top_fill, radius_bottom_fill;
+// Fill interior if requested
+  if (do_fill) {
+    uint16_t x_inner, y_inner, w_inner, h_inner;
+    uint8_t radius_top_fill, radius_bottom_fill;
 
-        if (border_width == 0) {
-            // Full area fill (no border)
-            x_inner = x;
-            y_inner = y;
-            w_inner = w;
-            h_inner = h;
-            radius_top_fill = radius_top;
-            radius_bottom_fill = radius_bottom;
-        } else {
-            // Interior area (inside border)
-            x_inner = x + border_width;
-            y_inner = y + border_width;
-            w_inner = (w > 2 * border_width) ? w - 2 * border_width : 0;
-            h_inner = (h > 2 * border_width) ? h - 2 * border_width : 0;
+    if (border_width == 0) {
+// Full area fill (no border)
+      x_inner = x;
+      y_inner = y;
+      w_inner = w;
+      h_inner = h;
+      radius_top_fill = radius_top;
+      radius_bottom_fill = radius_bottom;
+    } else {
+// Interior area (inside border)
+      x_inner = x + border_width;
+      y_inner = y + border_width;
+      w_inner = (w > 2 * border_width) ? w - 2 * border_width : 0;
+      h_inner = (h > 2 * border_width) ? h - 2 * border_width : 0;
 
-            radius_top_fill = (radius_top > border_width) ? radius_top - border_width : 0;
-            radius_bottom_fill = (radius_bottom > border_width) ? radius_bottom - border_width : 0;
-        }
+      radius_top_fill =
+          (radius_top > border_width) ? radius_top - border_width : 0;
+      radius_bottom_fill =
+          (radius_bottom > border_width) ? radius_bottom - border_width : 0;
+    }
 
-        // Draw filled interior (only if dimensions are valid)
-        if (w_inner > 0 && h_inner > 0) {
-            uint16_t x_central = x_inner + radius_top_fill;
-            uint16_t y_central = y;
-            uint16_t w_central = w_inner - 2*radius_top_fill;
-            uint16_t h_central = h;
-            LCD_Draw_Rectangle(x_central, y_central, w_central, h_central, fill_color);
+// Draw filled interior (only if dimensions are valid)
+    if (w_inner > 0 && h_inner > 0) {
+      uint16_t x_central = x_inner + radius_top_fill;
+      uint16_t y_central = y;
+      if (w_inner > 2 * radius_top_fill) {
+        uint16_t w_central = w_inner - 2 * radius_top_fill;
+        uint16_t h_central = h;
+        LCD_Draw_Rectangle(x_central, y_central, w_central, h_central,
+            fill_color);
+      }
 
-            uint16_t x_left = x;
-            uint16_t y_left = y_inner + radius_top_fill;
-            uint16_t w_left = x_inner + radius_top_fill + 1 - x;
-            uint16_t h_left = h_inner - radius_bottom_fill - radius_top_fill;
-            LCD_Draw_Rectangle(x_left, y_left, w_left, h_left, fill_color);
-
+      uint16_t x_left = x;
+      uint16_t y_left = y_inner + radius_top_fill;
+      if (x_inner + radius_top_fill + 1 > x) {
+        uint16_t w_left = x_inner + radius_top_fill + 1 - x;
+        if (h_inner > radius_bottom_fill + radius_top_fill) {
+          uint16_t h_left = h_inner - radius_bottom_fill - radius_top_fill;
+          LCD_Draw_Rectangle(x_left, y_left, w_left, h_left, fill_color);
+          if (x + w > w_left) {
             uint16_t x_right = x + w - w_left;
             LCD_Draw_Rectangle(x_right, y_left, w_left, h_left, fill_color);
-
-
-            // Top-left rounded corner
-            if (radius_top_fill > 0) {
-                uint32_t r_sq = (uint32_t)radius_top_fill * radius_top_fill;
-                int16_t center_x = x_inner + radius_top_fill - 1;
-                int16_t center_y = y_inner + radius_top_fill - 1;
-
-                for (int16_t i = x_inner; i < x_inner + radius_top_fill; i++) {
-                    for (int16_t j = y_inner; j < y_inner + radius_top_fill; j++) {
-                        int16_t dx = center_x - i;
-                        int16_t dy = center_y - j;
-                        uint32_t dist_sq = (uint32_t)dx * dx + (uint32_t)dy * dy;
-                        if (dist_sq <= r_sq) {
-                            LCD_Draw_Pixel(i, j, fill_color);
-                        }
-                    }
-                }
-            }
-
-            // Top-right rounded corner
-            if (radius_top_fill > 0) {
-                uint32_t r_sq = (uint32_t)radius_top_fill * radius_top_fill;
-                int16_t center_x = x_inner + w_inner - radius_top_fill;
-                int16_t center_y = y_inner + radius_top_fill - 1;
-
-                for (int16_t i = x_inner + w_inner - radius_top_fill; i < x_inner + w_inner; i++) {
-                    for (int16_t j = y_inner; j < y_inner + radius_top_fill; j++) {
-                        int16_t dx = i - center_x;
-                        int16_t dy = center_y - j;
-                        uint32_t dist_sq = (uint32_t)dx * dx + (uint32_t)dy * dy;
-                        if (dist_sq <= r_sq) {
-                            LCD_Draw_Pixel(i, j, fill_color);
-                        }
-                    }
-                }
-            }
-
-            // Bottom-left rounded corner
-            if (radius_bottom_fill > 0) {
-                uint32_t r_sq = (uint32_t)radius_bottom_fill * radius_bottom_fill;
-                int16_t center_x = x_inner + radius_bottom_fill - 1;
-                int16_t center_y = y_inner + h_inner - radius_bottom_fill;
-
-                for (int16_t i = x_inner; i < x_inner + radius_bottom_fill; i++) {
-                    for (int16_t j = y_inner + h_inner - radius_bottom_fill; j < y_inner + h_inner; j++) {
-                        int16_t dx = center_x - i;
-                        int16_t dy = j - center_y;
-                        uint32_t dist_sq = (uint32_t)dx * dx + (uint32_t)dy * dy;
-                        if (dist_sq <= r_sq) {
-                            LCD_Draw_Pixel(i, j, fill_color);
-                        }
-                    }
-                }
-            }
-
-            // Bottom-right rounded corner
-            if (radius_bottom_fill > 0) {
-                uint32_t r_sq = (uint32_t)radius_bottom_fill * radius_bottom_fill;
-                int16_t center_x = x_inner + w_inner - radius_bottom_fill;
-                int16_t center_y = y_inner + h_inner - radius_bottom_fill;
-
-                for (int16_t i = x_inner + w_inner - radius_bottom_fill; i < x_inner + w_inner; i++) {
-                    for (int16_t j = y_inner + h_inner - radius_bottom_fill; j < y_inner + h_inner; j++) {
-                        int16_t dx = i - center_x;
-                        int16_t dy = j - center_y;
-                        uint32_t dist_sq = (uint32_t)dx * dx + (uint32_t)dy * dy;
-                        if (dist_sq <= r_sq) {
-                            LCD_Draw_Pixel(i, j, fill_color);
-                        }
-                    }
-                }
-            }
+          }
         }
+
+      }
+
+// Top-left rounded corner
+      if (radius_top_fill > 0) {
+        uint32_t r_sq = (uint32_t) radius_top_fill * radius_top_fill;
+        int16_t center_x = x_inner + radius_top_fill - 1;
+        int16_t center_y = y_inner + radius_top_fill - 1;
+
+        for (int16_t i = x_inner; i < x_inner + radius_top_fill; i++) {
+          for (int16_t j = y_inner; j < y_inner + radius_top_fill; j++) {
+            int16_t dx = center_x - i;
+            int16_t dy = center_y - j;
+            uint32_t dist_sq = (uint32_t) dx * dx + (uint32_t) dy * dy;
+            if (dist_sq <= r_sq) {
+              LCD_Draw_Pixel(i, j, fill_color);
+            }
+          }
+        }
+      }
+
+// Top-right rounded corner
+      if (radius_top_fill > 0) {
+        uint32_t r_sq = (uint32_t) radius_top_fill * radius_top_fill;
+        int16_t center_x = x_inner + w_inner - radius_top_fill;
+        int16_t center_y = y_inner + radius_top_fill - 1;
+
+        for (int16_t i = x_inner + w_inner - radius_top_fill;
+            i < x_inner + w_inner; i++) {
+          for (int16_t j = y_inner; j < y_inner + radius_top_fill; j++) {
+            int16_t dx = i - center_x;
+            int16_t dy = center_y - j;
+            uint32_t dist_sq = (uint32_t) dx * dx + (uint32_t) dy * dy;
+            if (dist_sq <= r_sq) {
+              LCD_Draw_Pixel(i, j, fill_color);
+            }
+          }
+        }
+      }
+
+// Bottom-left rounded corner
+      if (radius_bottom_fill > 0) {
+        uint32_t r_sq = (uint32_t) radius_bottom_fill * radius_bottom_fill;
+        int16_t center_x = x_inner + radius_bottom_fill - 1;
+        int16_t center_y = y_inner + h_inner - radius_bottom_fill;
+
+        for (int16_t i = x_inner; i < x_inner + radius_bottom_fill; i++) {
+          for (int16_t j = y_inner + h_inner - radius_bottom_fill;
+              j < y_inner + h_inner; j++) {
+            int16_t dx = center_x - i;
+            int16_t dy = j - center_y;
+            uint32_t dist_sq = (uint32_t) dx * dx + (uint32_t) dy * dy;
+            if (dist_sq <= r_sq) {
+              LCD_Draw_Pixel(i, j, fill_color);
+            }
+          }
+        }
+      }
+
+// Bottom-right rounded corner
+      if (radius_bottom_fill > 0) {
+        uint32_t r_sq = (uint32_t) radius_bottom_fill * radius_bottom_fill;
+        int16_t center_x = x_inner + w_inner - radius_bottom_fill;
+        int16_t center_y = y_inner + h_inner - radius_bottom_fill;
+
+        for (int16_t i = x_inner + w_inner - radius_bottom_fill;
+            i < x_inner + w_inner; i++) {
+          for (int16_t j = y_inner + h_inner - radius_bottom_fill;
+              j < y_inner + h_inner; j++) {
+            int16_t dx = i - center_x;
+            int16_t dy = j - center_y;
+            uint32_t dist_sq = (uint32_t) dx * dx + (uint32_t) dy * dy;
+            if (dist_sq <= r_sq) {
+              LCD_Draw_Pixel(i, j, fill_color);
+            }
+          }
+        }
+      }
+    }
+  }
+
+// Draw border only if requested (border_width > 0)
+  if (border_width > 0) {
+// Top horizontal border segment
+    if (w > 2 * radius_top_lines) {
+      uint16_t x_top = x + radius_top_lines;
+      uint16_t y_top = y;
+      uint16_t w_top = w - 2 * radius_top_lines;
+      uint16_t h_top = border_width;
+      LCD_Draw_Rectangle(x_top, y_top, w_top, h_top, color);
     }
 
-    // Draw border only if requested (border_width > 0)
-    if (border_width > 0) {
-        // Top horizontal border segment
-        if (w > 2 * radius_top_lines) {
-            uint16_t x_top = x + radius_top_lines;
-            uint16_t y_top = y;
-            uint16_t w_top = w - 2 * radius_top_lines;
-            uint16_t h_top = border_width;
-            LCD_Draw_Rectangle(x_top, y_top, w_top, h_top, color);
-        }
-
-        // Bottom horizontal border segment
-        if (w > 2 * radius_bottom_lines) {
-            uint16_t x_bottom = x + radius_bottom_lines;
-            uint16_t y_bottom = y + h - border_width;
-            uint16_t w_bottom = w - 2 * radius_bottom_lines;
-            uint16_t h_bottom = border_width;
-            LCD_Draw_Rectangle(x_bottom, y_bottom, w_bottom, h_bottom, color);
-        }
-
-        // Left vertical border segment
-        if (h > radius_top_lines + radius_bottom_lines) {
-            uint16_t x_left = x;
-            uint16_t y_left = y + radius_top_lines;
-            uint16_t w_left = border_width;
-            uint16_t h_left = h - radius_top_lines - radius_bottom_lines;
-            LCD_Draw_Rectangle(x_left, y_left, w_left, h_left, color);
-        }
-
-        // Right vertical border segment
-        if (h > radius_top_lines + radius_bottom_lines) {
-            uint16_t x_right = x + w - border_width;
-            uint16_t y_right = y + radius_top_lines;
-            uint16_t w_right = border_width;
-            uint16_t h_right = h - radius_top_lines - radius_bottom_lines;
-            LCD_Draw_Rectangle(x_right, y_right, w_right, h_right, color);
-        }
-
-        // Top-left rounded corner
-        if (radius_top > 0) {
-            int16_t inner_radius = radius_top - border_width;
-            if (inner_radius < 0) inner_radius = 0;
-            uint32_t inner_sq = (uint32_t)inner_radius * inner_radius;
-            uint32_t outer_sq = (uint32_t)radius_top * radius_top;
-            int16_t center_x = x + radius_top - 1;
-            int16_t center_y = y + radius_top - 1;
-
-            for (int16_t i = x; i < x + radius_top; i++) {
-                for (int16_t j = y; j < y + radius_top; j++) {
-                    int16_t dx = center_x - i;
-                    int16_t dy = center_y - j;
-                    uint32_t dist_sq = (uint32_t)dx * dx + (uint32_t)dy * dy;
-                    if (dist_sq <= outer_sq && dist_sq > inner_sq) {
-                        LCD_Draw_Pixel(i, j, color);
-                    }
-                }
-            }
-        }
-
-        // Top-right rounded corner
-        if (radius_top > 0) {
-            int16_t inner_radius = radius_top - border_width;
-            if (inner_radius < 0) inner_radius = 0;
-            uint32_t inner_sq = (uint32_t)inner_radius * inner_radius;
-            uint32_t outer_sq = (uint32_t)radius_top * radius_top;
-            int16_t center_x = x + w - radius_top;
-            int16_t center_y = y + radius_top - 1;
-
-            for (int16_t i = x + w - radius_top; i < x + w; i++) {
-                for (int16_t j = y; j < y + radius_top; j++) {
-                    int16_t dx = i - center_x;
-                    int16_t dy = center_y - j;
-                    uint32_t dist_sq = (uint32_t)dx * dx + (uint32_t)dy * dy;
-                    if (dist_sq <= outer_sq && dist_sq > inner_sq) {
-                        LCD_Draw_Pixel(i, j, color);
-                    }
-                }
-            }
-        }
-
-        // Bottom-left rounded corner
-        if (radius_bottom > 0) {
-            int16_t inner_radius = radius_bottom - border_width;
-            if (inner_radius < 0) inner_radius = 0;
-            uint32_t inner_sq = (uint32_t)inner_radius * inner_radius;
-            uint32_t outer_sq = (uint32_t)radius_bottom * radius_bottom;
-            int16_t center_x = x + radius_bottom - 1;
-            int16_t center_y = y + h - radius_bottom;
-
-            for (int16_t i = x; i < x + radius_bottom; i++) {
-                for (int16_t j = y + h - radius_bottom; j < y + h; j++) {
-                    int16_t dx = center_x - i;
-                    int16_t dy = j - center_y;
-                    uint32_t dist_sq = (uint32_t)dx * dx + (uint32_t)dy * dy;
-                    if (dist_sq <= outer_sq && dist_sq > inner_sq) {
-                        LCD_Draw_Pixel(i, j, color);
-                    }
-                }
-            }
-        }
-
-        // Bottom-right rounded corner
-        if (radius_bottom > 0) {
-            int16_t inner_radius = radius_bottom - border_width;
-            if (inner_radius < 0) inner_radius = 0;
-            uint32_t inner_sq = (uint32_t)inner_radius * inner_radius;
-            uint32_t outer_sq = (uint32_t)radius_bottom * radius_bottom;
-            int16_t center_x = x + w - radius_bottom;
-            int16_t center_y = y + h - radius_bottom;
-
-            for (int16_t i = x + w - radius_bottom; i < x + w; i++) {
-                for (int16_t j = y + h - radius_bottom; j < y + h; j++) {
-                    int16_t dx = i - center_x;
-                    int16_t dy = j - center_y;
-                    uint32_t dist_sq = (uint32_t)dx * dx + (uint32_t)dy * dy;
-                    if (dist_sq <= outer_sq && dist_sq > inner_sq) {
-                        LCD_Draw_Pixel(i, j, color);
-                    }
-                }
-            }
-        }
+// Bottom horizontal border segment
+    if (w > 2 * radius_bottom_lines) {
+      uint16_t x_bottom = x + radius_bottom_lines;
+      uint16_t y_bottom = y + h - border_width;
+      uint16_t w_bottom = w - 2 * radius_bottom_lines;
+      uint16_t h_bottom = border_width;
+      LCD_Draw_Rectangle(x_bottom, y_bottom, w_bottom, h_bottom, color);
     }
+
+// Left vertical border segment
+    if (h > radius_top_lines + radius_bottom_lines) {
+      uint16_t x_left = x;
+      uint16_t y_left = y + radius_top_lines;
+      uint16_t w_left = border_width;
+      uint16_t h_left = h - radius_top_lines - radius_bottom_lines;
+      LCD_Draw_Rectangle(x_left, y_left, w_left, h_left, color);
+    }
+
+// Right vertical border segment
+    if (h > radius_top_lines + radius_bottom_lines) {
+      uint16_t x_right = x + w - border_width;
+      uint16_t y_right = y + radius_top_lines;
+      uint16_t w_right = border_width;
+      uint16_t h_right = h - radius_top_lines - radius_bottom_lines;
+      LCD_Draw_Rectangle(x_right, y_right, w_right, h_right, color);
+    }
+
+// Top-left rounded corner
+    if (radius_top > 0) {
+      int16_t inner_radius = radius_top - border_width;
+      if (inner_radius < 0) inner_radius = 0;
+      uint32_t inner_sq = (uint32_t) inner_radius * inner_radius;
+      uint32_t outer_sq = (uint32_t) radius_top * radius_top;
+      int16_t center_x = x + radius_top - 1;
+      int16_t center_y = y + radius_top - 1;
+
+      for (int16_t i = x; i < x + radius_top; i++) {
+        for (int16_t j = y; j < y + radius_top; j++) {
+          int16_t dx = center_x - i;
+          int16_t dy = center_y - j;
+          uint32_t dist_sq = (uint32_t) dx * dx + (uint32_t) dy * dy;
+          if (dist_sq <= outer_sq && dist_sq > inner_sq) {
+            LCD_Draw_Pixel(i, j, color);
+          }
+        }
+      }
+    }
+
+// Top-right rounded corner
+    if (radius_top > 0) {
+      int16_t inner_radius = radius_top - border_width;
+      if (inner_radius < 0) inner_radius = 0;
+      uint32_t inner_sq = (uint32_t) inner_radius * inner_radius;
+      uint32_t outer_sq = (uint32_t) radius_top * radius_top;
+      int16_t center_x = x + w - radius_top;
+      int16_t center_y = y + radius_top - 1;
+
+      for (int16_t i = x + w - radius_top; i < x + w; i++) {
+        for (int16_t j = y; j < y + radius_top; j++) {
+          int16_t dx = i - center_x;
+          int16_t dy = center_y - j;
+          uint32_t dist_sq = (uint32_t) dx * dx + (uint32_t) dy * dy;
+          if (dist_sq <= outer_sq && dist_sq > inner_sq) {
+            LCD_Draw_Pixel(i, j, color);
+          }
+        }
+      }
+    }
+
+// Bottom-left rounded corner
+    if (radius_bottom > 0) {
+      int16_t inner_radius = radius_bottom - border_width;
+      if (inner_radius < 0) inner_radius = 0;
+      uint32_t inner_sq = (uint32_t) inner_radius * inner_radius;
+      uint32_t outer_sq = (uint32_t) radius_bottom * radius_bottom;
+      int16_t center_x = x + radius_bottom - 1;
+      int16_t center_y = y + h - radius_bottom;
+
+      for (int16_t i = x; i < x + radius_bottom; i++) {
+        for (int16_t j = y + h - radius_bottom; j < y + h; j++) {
+          int16_t dx = center_x - i;
+          int16_t dy = j - center_y;
+          uint32_t dist_sq = (uint32_t) dx * dx + (uint32_t) dy * dy;
+          if (dist_sq <= outer_sq && dist_sq > inner_sq) {
+            LCD_Draw_Pixel(i, j, color);
+          }
+        }
+      }
+    }
+
+// Bottom-right rounded corner
+    if (radius_bottom > 0) {
+      int16_t inner_radius = radius_bottom - border_width;
+      if (inner_radius < 0) inner_radius = 0;
+      uint32_t inner_sq = (uint32_t) inner_radius * inner_radius;
+      uint32_t outer_sq = (uint32_t) radius_bottom * radius_bottom;
+      int16_t center_x = x + w - radius_bottom;
+      int16_t center_y = y + h - radius_bottom;
+
+      for (int16_t i = x + w - radius_bottom; i < x + w; i++) {
+        for (int16_t j = y + h - radius_bottom; j < y + h; j++) {
+          int16_t dx = i - center_x;
+          int16_t dy = j - center_y;
+          uint32_t dist_sq = (uint32_t) dx * dx + (uint32_t) dy * dy;
+          if (dist_sq <= outer_sq && dist_sq > inner_sq) {
+            LCD_Draw_Pixel(i, j, color);
+          }
+        }
+      }
+    }
+  }
 }
-
 

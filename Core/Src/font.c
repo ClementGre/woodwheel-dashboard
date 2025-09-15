@@ -82,7 +82,7 @@ uint16_t GFX_GetTextWidth(const char *text, const GFXfont *font, int8_t letter_s
   return width;
 }
 
-void GFX_DrawText(
+uint16_t GFX_DrawText(
     uint16_t x,
     uint16_t y,
     const char *text,
@@ -122,4 +122,8 @@ void GFX_DrawText(
 
     text++;
   }
+  if(alignment == 2) {
+    return x;
+  }
+  return cursorX;
 }

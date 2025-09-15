@@ -7,8 +7,8 @@
 #define COLOR_SECONDARY 0x667f
 #define COLOR_SUCCESS   0x3766
 #define COLOR_ERROR     0xf226
-#define COLOR_BG        0xFFFF
-#define COLOR_FG        0x0000
+#define COLOR_FG        0xFFFF
+#define COLOR_BG        0x0000
 #define COLOR_OFF       0x0000
 
 
