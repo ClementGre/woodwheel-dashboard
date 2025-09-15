@@ -22,7 +22,8 @@ void GFX_DrawChar(
   if (startX + glyph->width <= 0 || startX >= LCD_WIDTH) return;
   if (startY + glyph->height <= 0 || startY >= LCD_HEIGHT) return;
 
-  LCD_Set_Address(startX, startY, startX + glyph->width - 1, startY + glyph->height - 1);
+  LCD_Set_Address(startX, startY, startX + glyph->width - 1,
+      startY + glyph->height - 1);
   uint16_t pendingPixelCount = 0;
   uint8_t pendingPixelBit = 0;
 
@@ -33,11 +34,12 @@ void GFX_DrawChar(
       uint8_t bitIndex = bitPos % 8;
       uint8_t pixelBit = font->bitmaps[byteIndex] & (0x80 >> bitIndex);
 
-      if(pixelBit == pendingPixelBit) {
+      if (pixelBit == pendingPixelBit) {
         pendingPixelCount++;
-      }else {
-        if(pendingPixelCount != 0) {
-          LCD_Draw_Colour_Burst(pendingPixelBit ? fg_color : bg_color, pendingPixelCount);
+      } else {
+        if (pendingPixelCount != 0) {
+          LCD_Draw_Colour_Burst(pendingPixelBit ? fg_color : bg_color,
+              pendingPixelCount);
           pendingPixelCount = 1;
         }
         pendingPixelBit = pixelBit;
@@ -56,59 +58,68 @@ void GFX_DrawChar(
       bitPos++;
     }
   }
-  if(pendingPixelCount != 0) {
-    LCD_Draw_Colour_Burst(pendingPixelBit ? fg_color : bg_color, pendingPixelCount);
+  if (pendingPixelCount != 0) {
+    LCD_Draw_Colour_Burst(pendingPixelBit ? fg_color : bg_color,
+        pendingPixelCount);
   }
 }
 
-uint16_t GFX_GetTextWidth(const char *text, const GFXfont *font) {
-    uint16_t width = 0;
+uint16_t GFX_GetTextWidth(const char *text, const GFXfont *font, int8_t letter_spacing) {
+  uint16_t width = 0;
 
-    while (*text != '\0') {
-        if (*text >= font->firstChar && *text <= font->lastChar) {
-            uint16_t glyphIndex = *text - font->firstChar;
-            width += font->glyphs[glyphIndex].advance;
-        } else {
-            // Default advance for unsupported characters
-            width += 10;
-        }
-        text++;
+  while (*text != '\0') {
+    if (*text >= font->firstChar && *text <= font->lastChar) {
+      uint16_t glyphIndex = *text - font->firstChar;
+      width += font->glyphs[glyphIndex].advance;
+      width += letter_spacing;
+    } else {
+// Default advance for unsupported characters
+      width += 10;
     }
+    text++;
+  }
 
-    return width;
+  return width;
 }
 
+void GFX_DrawText(
+    uint16_t x,
+    uint16_t y,
+    const char *text,
+    const GFXfont *font,
+    uint16_t fg_color,
+    uint16_t bg_color,
+    uint8_t alignment,
+    int8_t letter_spacing) {
 
-void GFX_DrawText(uint16_t x, uint16_t y, const char *text, const GFXfont *font,
-                 uint16_t fg_color, uint16_t bg_color, uint8_t alignment) {
+// Adjust x position based on alignment
+  switch (alignment) {
+  case 1:// Center
+    x -= GFX_GetTextWidth(text, font, letter_spacing) / 2;
+    break;
+  case 2:// Right
+    x -= GFX_GetTextWidth(text, font, letter_spacing);
+    break;
+// Default: Left alignment (no adjustment)
+  }
 
-    // Adjust x position based on alignment
-    switch (alignment) {
-        case 1: // Center
-            x -= GFX_GetTextWidth(text, font) / 2;
-            break;
-        case 2: // Right
-            x -= GFX_GetTextWidth(text, font);
-            break;
-        // Default: Left alignment (no adjustment)
+// Draw each character
+  uint16_t cursorX = x;
+  uint16_t cursorY = y;
+
+  while (*text != '\0') {
+    GFX_DrawChar(cursorX, cursorY, *text, font, fg_color, bg_color);
+
+// Move cursor by the glyph's advance width
+    if (*text >= font->firstChar && *text <= font->lastChar) {
+      uint16_t glyphIndex = *text - font->firstChar;
+      cursorX += font->glyphs[glyphIndex].advance;
+      cursorX += letter_spacing;
+    } else {
+// Default advance for unsupported characters
+      cursorX += 10 + letter_spacing;
     }
 
-    // Draw each character
-    uint16_t cursorX = x;
-    uint16_t cursorY = y;
-
-    while (*text != '\0') {
-        GFX_DrawChar(cursorX, cursorY, *text, font, fg_color, bg_color);
-
-        // Move cursor by the glyph's advance width
-        if (*text >= font->firstChar && *text <= font->lastChar) {
-            uint16_t glyphIndex = *text - font->firstChar;
-            cursorX += font->glyphs[glyphIndex].advance;
-        } else {
-            // Default advance for unsupported characters
-            cursorX += 10;
-        }
-
-        text++;
-    }
+    text++;
+  }
 }

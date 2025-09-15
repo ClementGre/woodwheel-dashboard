@@ -29,7 +29,8 @@
 
 #define SPI1_BASEDR_ADR SPI1_BASE //adresse du reg SPI3 DR pour acces 8 bits (defs std permet accès 16bits seulement)
 
-#define LCD_HEIGHT 282 // ST7365 is 320 (centered, offset = 19)
+#define LCD_HEIGHT 202 // 282 // ST7365 is 320 (centered, offset = 19)
+#define LCD_FULL_HEIGHT 282 // ST7365 is 320 (centered, offset = 19)
 #define LCD_WIDTH  470 // ST7365 is 480 (aligned at the left, offset = 10)
 
 //CHIP SELECT PIN AND PORT, STANDARD GPIO
@@ -67,11 +68,6 @@
 #define GREENYELLOW 0xAFE5     
 #define PINK        0xF81F
 
-#define SCREEN_VERTICAL_1		0
-#define SCREEN_HORIZONTAL_1		1
-#define SCREEN_VERTICAL_2		2
-#define SCREEN_HORIZONTAL_2		3
-
 void LCD_SPI_Init(void);
 void LCD_SPI_Send(unsigned char SPI_Data);
 void LCD_Write_Command(uint8_t Command);
@@ -88,12 +84,9 @@ void LCD_Set_Rotation(uint8_t Rotation);
 // Par defaut pour kit L476 IUT1 : SCREEN_HORIZONTAL_1
 
 void LCD_Init(void);
-void LCD_Fill_Screen(uint16_t Colour);
-// @param Colour : voir #define de quelques couleurs 16 bits standard ci-dessus
+void LCD_Fill_Screen(uint16_t color, uint8_t full_screen);
 
 void LCD_Draw_Colour(uint16_t Colour);
-// @param Colour : voir #define de quelques couleurs 16 bits standard ci-dessus
-
 void LCD_Draw_Pixel(uint16_t X, uint16_t Y, uint16_t Colour);
 //@param X : coordonnee x
 //@param Y : coordonnee y
@@ -117,6 +110,19 @@ void LCD_Draw_Rectangle(
 
 void LCD_Draw_Colour_Burst(uint16_t Colour, uint32_t Size);
 
+
+void LCD_DrawHollowRoundRect(
+    uint16_t x,
+    uint16_t y,
+    uint16_t w,
+    uint16_t h,
+    uint8_t radius_top,
+    uint8_t radius_bottom,
+    uint8_t border_width,
+    uint16_t color,
+    uint16_t fill_color,
+    uint8_t do_fill);
+
 #endif
 
 /*******************PARTIE ISSUE DE LA LIB ILI9193_GFX.h***************************/
@@ -136,18 +142,6 @@ void LCD_Draw_Filled_Circle(
     uint16_t X,
     uint16_t Y,
     uint16_t Radius,
-    uint16_t Colour);
-void LCD_Draw_Hollow_Rectangle_Coord(
-    uint16_t X0,
-    uint16_t Y0,
-    uint16_t X1,
-    uint16_t Y1,
-    uint16_t Colour);
-void LCD_Draw_Filled_Rectangle_Coord(
-    uint16_t X0,
-    uint16_t Y0,
-    uint16_t X1,
-    uint16_t Y1,
     uint16_t Colour);
 
 void LCD_Draw_Filled_Rectangle_Size_Text(

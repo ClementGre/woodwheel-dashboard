@@ -3,6 +3,16 @@
 
 #include "stm32f1xx.h"
 
+/**
+ * Char mapping:
+ * : => :
+ * ; => ,
+ * < => /
+ * = => %
+ * > => °
+ *
+ */
+
 typedef struct {
   uint16_t bitmapOffset;// Pointer into `bitmaps` array
   uint8_t width;// Bitmap width in pixels
@@ -28,7 +38,7 @@ void GFX_DrawChar(
     uint16_t fg_color,
     uint16_t bg_color);
 
-uint16_t GFX_GetTextWidth(const char *text, const GFXfont *font);
+uint16_t GFX_GetTextWidth(const char *text, const GFXfont *font, int8_t letter_spacing);
 
 // Alignment: 0 => Left, 1 => Center, 2 => Right
 void GFX_DrawText(
@@ -38,6 +48,7 @@ void GFX_DrawText(
     const GFXfont *font,
     uint16_t fg_color,
     uint16_t bg_color,
-    uint8_t alignment);
+    uint8_t alignment,
+    int8_t letter_spacing);
 
 #endif
