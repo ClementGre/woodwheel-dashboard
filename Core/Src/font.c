@@ -32,7 +32,7 @@ void GFX_DrawChar(
     for (uint8_t col = 0; col < glyph->width; col++) {
       uint16_t byteIndex = glyph->bitmapOffset + (bitPos / 8);
       uint8_t bitIndex = bitPos % 8;
-      uint8_t pixelBit = font->bitmaps[byteIndex] & (0x80 >> bitIndex);
+      uint8_t pixelBit = (font->bitmaps[byteIndex] & (0x80 >> bitIndex)) ? 1 : 0;
 
       if (pixelBit == pendingPixelBit) {
         pendingPixelCount++;

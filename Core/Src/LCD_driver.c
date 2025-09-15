@@ -643,3 +643,90 @@ void LCD_DrawHollowRoundRect(
   }
 }
 
+// Build icons with https://notisrac.github.io/FileToCArray/
+void LCD_Draw_Icon(
+    const uint8_t *icon,
+    uint16_t x,
+    uint16_t y,
+    uint16_t w,
+    uint16_t h,
+    uint16_t fg_color,
+    uint16_t bg_color) {
+
+  LCD_Set_Address(x, y, x + w - 1, y + h - 1);
+
+  uint16_t pendingPixelCount = 0;
+  uint8_t pendingPixelBit = 0;
+  uint16_t i = 0;
+  for (int line = 0; line < h; line++) {
+    for (int col = 0; col < w; col++) {
+
+      uint16_t byteIndex = i / 8;
+      uint8_t bitIndex = i % 8;
+      uint8_t pixelBit = (icon[byteIndex] & (0x80 >> bitIndex)) ? 1 : 0;
+
+      if (pixelBit == pendingPixelBit) {
+        pendingPixelCount++;
+      } else {
+        if (pendingPixelCount != 0) {
+          LCD_Draw_Colour_Burst(pendingPixelBit ? fg_color : bg_color,
+              pendingPixelCount);
+          pendingPixelCount = 1;
+        }
+        pendingPixelBit = pixelBit;
+      }
+      i++;
+    }
+  }
+  if (pendingPixelCount != 0) {
+    LCD_Draw_Colour_Burst(pendingPixelBit ? fg_color : bg_color,
+        pendingPixelCount);
+  }
+
+}
+
+// Three colors icon, 8bits/pixel RRRGGGBB, RRR >= 0b100 => FG, GGG >= 0b100 => ALT, BB >= 0b10 => BG
+// Build icons with https://notisrac.github.io/FileToCArray/
+void LCD_Draw_Icon_3(
+    const uint8_t *icon,
+    uint16_t x,
+    uint16_t y,
+    uint16_t w,
+    uint16_t h,
+    uint16_t fg_color,
+    uint16_t alt_color,
+    uint16_t bg_color) {
+  LCD_Set_Address(x, y, x + w - 1, y + h - 1);
+
+  uint16_t pendingPixelCount = 0;
+  uint16_t pendingPixelColor = 0;
+  uint16_t i = 0;
+  for (int line = 0; line < h; line++) {
+    for (int col = 0; col < w; col++) {
+
+      uint8_t pixelByte = icon[i];
+      uint8_t rrr = (pixelByte & 0b11100000) >> 5;
+      uint8_t ggg = (pixelByte & 0b00011100) >> 2;
+//uint8_t bb = (pixelByte & 0b00000011);
+
+      uint16_t color =
+          rrr >= 0b100 ? fg_color : (ggg >= 0b100 ? alt_color : bg_color);
+
+      LCD_Draw_Colour_Burst(color, 1);
+//        if (color == pendingPixelColor) {
+//          pendingPixelCount++;
+//        } else {
+//          if (pendingPixelCount != 0) {
+//            LCD_Draw_Colour_Burst(color, pendingPixelCount);
+//            pendingPixelCount = 1;
+//          }
+//          pendingPixelColor = color;
+//        }
+      i++;
+    }
+  }
+  if (pendingPixelCount != 0) {
+    LCD_Draw_Colour_Burst(pendingPixelColor, pendingPixelCount);
+  }
+}
+
