@@ -30,7 +30,7 @@ typedef struct {
   uint8_t yAdvance;// Vertical distance to advance for newline
 } GFXfont;
 
-void GFX_DrawChar(
+uint16_t GFX_DrawChar(
     uint16_t x,
     uint16_t y,
     char c,
@@ -38,7 +38,32 @@ void GFX_DrawChar(
     uint16_t fg_color,
     uint16_t bg_color);
 
+uint16_t GFX_DrawCharScaled(
+    uint16_t x,
+    uint16_t y,
+    char c,
+    const GFXfont *font,
+    uint16_t fg_color,
+    uint16_t bg_color,
+    uint8_t scale);
+
 uint16_t GFX_GetTextWidth(const char *text, const GFXfont *font, int8_t letter_spacing);
+
+uint16_t GFX_ClearText(
+    uint16_t x,
+    uint16_t y,
+    const char *text,
+    const GFXfont *font,
+    uint16_t bg_color,
+    uint8_t alignment,
+    int8_t letter_spacing);
+
+uint16_t GFX_ClearChar(
+    uint16_t x,
+    uint16_t y,
+    char c,
+    const GFXfont *font,
+    uint16_t bg_color);
 
 // Alignment: 0 => Left, 1 => Center, 2 => Right
 uint16_t GFX_DrawText(
@@ -50,5 +75,17 @@ uint16_t GFX_DrawText(
     uint16_t bg_color,
     uint8_t alignment,
     int8_t letter_spacing);
+
+uint16_t GFX_DrawTextScaled(
+    uint16_t x,
+    uint16_t y,
+    const char *text,
+    const GFXfont *font,
+    uint16_t fg_color,
+    uint16_t bg_color,
+    uint8_t alignment,
+    int8_t letter_spacing,
+    uint8_t scale);
+
 
 #endif
