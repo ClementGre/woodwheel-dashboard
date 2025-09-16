@@ -15,7 +15,6 @@
 void run_dashboard_loop();
 void init();
 
-void update_values();
 void update_values_setup();
 void update_adc();
 
@@ -46,8 +45,8 @@ void draw_speed(int32_t speed);
 void draw_power(int32_t amps, int16_t duty, int16_t voltage);
 
 // Displays the two ADS voltages
-// 2 voltages from COMM_GET_DECODED_ADC, scale 1 000 000
-void draw_adc(int32_t adc1, int32_t adc2);
+// 2 voltages from reFloat - COMM_CUSTOM_APP_DATA, scale 10, adcx_en are booleans.
+void draw_adc(int32_t adc1_scaled, int32_t adc2_scaled, uint8_t adc1_en, uint8_t adc2_en);
 
 // Displays the controller and motor temperatures
 // 2 temperatures from COMM_GET_VALUES_SETUP, scale 10

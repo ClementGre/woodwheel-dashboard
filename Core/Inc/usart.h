@@ -6,7 +6,6 @@
 
 void USART1_SendPacket(const uint8_t *data, uint8_t length);
 uint8_t USART1_ReceiveByte(void);
-uint8_t USART1_ReceiveByteTimeout(uint32_t timeout);
 void USART1_Flush(void);
 
 

@@ -13,15 +13,15 @@ void USART1_SendByte(uint8_t byte) {
 }
 
 // USART1 Receive Byte (blocking)
-uint8_t USART1_ReceiveByte(void) {
-    while (!(USART1->SR & USART_SR_RXNE)); // Wait until data received
-    return USART1->DR;                     // Return received byte
-}
+//uint8_t USART1_ReceiveByte(void) {
+//    while (!(USART1->SR & USART_SR_RXNE)); // Wait until data received
+//    return USART1->DR;                     // Return received byte
+//}
 // Receive byte with timeout (returns 0xFF if timeout)
-uint8_t USART1_ReceiveByteTimeout(uint32_t timeout) {
+uint8_t USART1_ReceiveByte() {
     uint32_t start = HAL_GetTick();
     while (!(USART1->SR & USART_SR_RXNE)) {
-        if (HAL_GetTick() - start > timeout) {
+        if (HAL_GetTick() - start > 300) { // 300ms timeout
             return 0xFF;  // Timeout
         }
     }
@@ -35,12 +35,11 @@ void USART1_Flush(void) {
 }
 
 void USART1_SendPacket(const uint8_t *data, uint8_t length) {
-
+    USART1_Flush();
     uint16_t crc = crc16(data, length);
     uint8_t crc_h = (crc >> 8) & 0xFF;    // CRC high byte (big-endian)
     uint8_t crc_l = crc & 0xFF;           // CRC low byte
 
-    USART1_SendByte(0x02); // Start byte
     USART1_SendByte(0x02); // length type < 256
     USART1_SendByte(length);
     for (uint16_t i = 0; i < length; i++) {
