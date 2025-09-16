@@ -5,6 +5,8 @@
 #include "monomaniacone14pt.h"
 #include "monomaniacone20pt.h"
 #include "monomaniacone72pt.h"
+#include "usart.h"
+#include "crc.h"
 #include <stdio.h>
 
 void run_dashboard_loop() {
@@ -12,6 +14,10 @@ void run_dashboard_loop() {
   init();
   uint32_t i = 0;
   while (1) {
+
+    if (i % 10 == 0) {
+      update_values();
+    }
 
     draw_battery(654, i * 100 / 4, 1321, 343);
     draw_speed(i * 1000 / 4);
@@ -37,8 +43,35 @@ void init() {
   LCD_Init();
   draw_init();
 }
+
 void update_values() {
 // UART send 0201 04 4084 03
+
+  uint8_t packet[1];
+  packet[0] = 0x04;// PAYLOAD (COMM_GET_VALUES)
+  USART1_SendPacket(packet, 1);
+
+// Wait for start byte (0x02)
+  while (USART1_ReceiveByte() != 0x02) {
+  }
+  ;
+// Read length (big-endian)
+  uint16_t len = USART1_ReceiveUInt16() & 0xFF;
+// Read packet
+  uint8_t data[len];
+  for (uint16_t i = 0; i < len - 2; i++) {
+    data[i] = USART1_ReceiveByte();
+  }
+  uint16_t crc = USART1_ReceiveUInt16();
+// End byte
+  if (USART1_ReceiveByte() != 0x03) {
+    return;// Invalid packet
+  }
+// CRC check
+  if (crc != crc16(data, len)) {
+    return;
+  }
+  __NOP();
 }
 void update_values_setup() {
 // UART send 0201 2F D58D 03
@@ -423,13 +456,12 @@ uint16_t last_temp_mot = 1000;
 void draw_temps(int16_t temp_fet_scaled, int16_t temp_motor_scaled) {
   uint16_t temp_fet = temp_fet_scaled < 0 ? 0 : temp_fet_scaled / 10;
   uint16_t temp_mot = temp_motor_scaled < 0 ? 0 : temp_motor_scaled / 10;
-  if(temp_fet > 99) {
+  if (temp_fet > 99) {
     temp_fet = 99;
   }
-  if(temp_mot > 99) {
+  if (temp_mot > 99) {
     temp_mot = 99;
   }
-
 
   if (temp_mot != last_temp_mot) {
     last_temp_mot = temp_mot;
@@ -437,7 +469,8 @@ void draw_temps(int16_t temp_fet_scaled, int16_t temp_motor_scaled) {
     char text[8];
     sprintf(text, "%u>C", temp_mot);
     LCD_Draw_Rectangle(LEFT_CENTER_COL1 - 38, 138, 2 * 39, 25, COLOR_BG);
-    GFX_DrawText(LEFT_CENTER_COL1, 159, text, &monomaniacone14pt, COLOR_SECONDARY, COLOR_BG, 1, -1);
+    GFX_DrawText(LEFT_CENTER_COL1, 159, text, &monomaniacone14pt,
+        COLOR_SECONDARY, COLOR_BG, 1, -1);
   }
   if (temp_fet != last_temp_fet) {
     last_temp_fet = temp_fet;
@@ -445,6 +478,7 @@ void draw_temps(int16_t temp_fet_scaled, int16_t temp_motor_scaled) {
     char text[8];
     sprintf(text, "%u>C", temp_fet);
     LCD_Draw_Rectangle(LEFT_CENTER_COL2 - 39, 138, 2 * 39, 25, COLOR_BG);
-    GFX_DrawText(LEFT_CENTER_COL2, 159, text, &monomaniacone14pt, COLOR_PRIMARY, COLOR_BG, 1, -1);
+    GFX_DrawText(LEFT_CENTER_COL2, 159, text, &monomaniacone14pt, COLOR_PRIMARY,
+        COLOR_BG, 1, -1);
   }
 }
